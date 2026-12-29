@@ -336,7 +336,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/models/standard_vtol/model.sdf b/models/standard_vtol/model.sdf
-index c3b0bf8..a12f2fd 100644
+index c3b0bf86532ef4f27e5e27608e88d22ac13e19de..a12f2fd426476852f2202a86ab169ee93d8a6d53 100644
 --- a/models/standard_vtol/model.sdf
 +++ b/models/standard_vtol/model.sdf
 @@ -17,6 +17,7 @@
@@ -613,7 +613,7 @@ index c3b0bf8..a12f2fd 100644
    </model>
  </sdf>
 diff --git a/worlds/default.sdf b/worlds/default.sdf
-index 584b51f..2a211f8 100644
+index 584b51f228e7be9582b54c41dfe9da5ced941ec5..2a211f8fd06a7bf416c7ea9a410297be3f4a0e76 100644
 --- a/worlds/default.sdf
 +++ b/worlds/default.sdf
 @@ -1,4 +1,4 @@
@@ -655,7 +655,7 @@ index 584b51f..2a211f8 100644
        <diffuse>0.904 0.904 0.904 1</diffuse>
 diff --git a/worlds/my_world.sdf b/worlds/my_world.sdf
 new file mode 100644
-index 0000000..106f307
+index 0000000000000000000000000000000000000000..106f307dc80b4a4b555da0256ce98c8459747994
 --- /dev/null
 +++ b/worlds/my_world.sdf
 @@ -0,0 +1,25 @@
@@ -686,7 +686,7 @@ index 0000000..106f307
 +</sdf>
 diff --git a/worlds/my_world2.sdf b/worlds/my_world2.sdf
 new file mode 100644
-index 0000000..53b1dd8
+index 0000000000000000000000000000000000000000..53b1dd8aa5f2248fea340c7bf849f5977c9c2e60
 --- /dev/null
 +++ b/worlds/my_world2.sdf
 @@ -0,0 +1,24 @@
