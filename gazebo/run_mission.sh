@@ -3,6 +3,8 @@
 # 미션 코드는 이 저장소의 ros2_ws, PX4는 ~/PX4-1.17.0을 쓴다. 끝낼 때는 Ctrl+C.
 usage() { cat <<'U'
 사용법: ./run_mission.sh [옵션]
+  --craft 이름   mod(기본) 확대 조종면+모터 5도, now 지금 기체: JSBSim과 같은 숫자와 파라미터
+                 prev 예전 모델 (날개 면적이 실제의 2.4배, 비교용)
   --auto-grip    구조 지점 착지 뒤 파지와 재이륙까지 자동 (없으면 직접 명령)
   --no-start     미션 업로드까지만 하고, 이륙은 QGC에서 직접
   --no-lift      새 천이 코드 끄기 (VT_F_LIFT_BLND=0)
@@ -18,11 +20,12 @@ U
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PX4=${PX4_DIR:-$HOME/PX4-1.17.0}; WS=${ROS2_WS:-$(cd "$HERE/.." && pwd)/ros2_ws}
 PLAN=${PLAN:-$WS/src/krac_control/src/krac24.plan}
-N=0; LIFT=4; HEAD=; ORIG=; BOXWP=; BOX=; LORIG=; W=$HERE/weights/box_sim.pt; ARGS=()
+N=0; LIFT=; CRAFT=; HEAD=; ORIG=; BOXWP=; BOX=; LORIG=; W=$HERE/weights/box_sim.pt; ARGS=()
 [ -e "$W" ] || W=$WS/src/krac_vision/weights/best.pt
 while [ $# -gt 0 ]; do case $1 in
   --auto-grip|--no-start) ARGS+=("$1");;
   --no-lift) LIFT=0;;
+  --craft) shift; CRAFT=$1; [[ $CRAFT =~ ^(mod|now|prev)$ ]] || { echo "--craft 는 mod, now, prev 중 하나입니다."; exit 1; };;
   --headless) HEAD=1;;
   --box-at-wp) BOXWP=1;;
   --orig) ORIG=1; LORIG=1;;
@@ -33,6 +36,10 @@ while [ $# -gt 0 ]; do case $1 in
   -h|--help) usage; exit 0;;
   *) echo "모르는 옵션: $1"; usage; exit 1;;
 esac; shift; done
+[ -z "$CRAFT" ] || [ -z "$ORIG" ] || { echo "--craft 와 --orig 는 함께 쓸 수 없습니다."; exit 1; }
+[ -n "$CRAFT" ] || [ -n "$ORIG" ] || CRAFT=mod
+[ "$CRAFT" != prev ] || CRAFT=    # 아래에서 빈 값은 예전 모델
+[ -n "$LIFT" ] || { LIFT=4; [ "$CRAFT" != now ] || LIFT=0; }    # now 기체에서는 새 천이 코드가 JSBSim에서 7.8 m 떠올랐다
 for f in "$PX4/build/px4_sitl_default/bin/px4" "$PLAN" "$WS/install/setup.bash" "$W"; do
   [ -e "$f" ] || { echo "파일이 없습니다: $f"; exit 1; }; done
 
@@ -60,7 +67,9 @@ if [ -z "$ORIG" ]; then
   sed -i 's/CA_ROTOR4_PZ 0.002/CA_ROTOR4_PZ 0.0/' $AF
   # 푸셔 방향·추력과 속도 센서를 고친 모델 사본
   mkdir -p "$L/models/amsr_vtol"
-  python3 "$HERE/fix_model.py" "$HERE/../px4/models/amsr_vtol/model.sdf" "$L/models/amsr_vtol/model.sdf" || { echo "모델 사본 만들기 실패"; exit 1; }
+  python3 "$HERE/fix_model.py" "$HERE/../px4/models/amsr_vtol/model.sdf" "$L/models/amsr_vtol/model.sdf" $CRAFT || { echo "모델 사본 만들기 실패"; exit 1; }
+  # JSBSim에서 쓴 PX4 파라미터를 기체 설정 뒤에 덮어쓴다
+  [ -z "$CRAFT" ] || python3 -c "import json,sys; print(*(f'param set {k} {v}' for k,v in json.load(open(sys.argv[1]))[sys.argv[2]]['params'].items()), sep='\n')" "$HERE/craft.json" "$CRAFT" > "$AF.post" || { echo "파라미터 만들기 실패"; exit 1; }
   echo "export PX4_GZ_MODELS=$L/models" >> gz_env.sh
 fi
 

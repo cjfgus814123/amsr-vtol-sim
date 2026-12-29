@@ -12,7 +12,7 @@
 > - Gazebo의 위치 보정값, 회전 부호, 카메라 상수는 시뮬 카메라에 맞춘 값입니다.
 > - `gazebo/weights/box_sim.pt`는 시뮬 영상으로 추가 학습한 가중치입니다.
 > - 새 천이 코드(`VT_F_LIFT_BLND`)는 실기체에서 시험하지 않았습니다.
-> - Gazebo 모델의 날개 면적은 1.0 m²로 실제(0.419 m²)보다 큽니다. 비행 성능은 JSBSim으로 판단하고, 두 시뮬의 수치를 직접 비교하지 마세요.
+> - Gazebo는 기본으로 수정 기체(`mod`: 확대 조종면, 모터 5도)를 JSBSim과 같은 숫자로 날립니다. 지금 기체(`--craft now`)의 천이 침하는 Gazebo가 더 크게 나오니 JSBSim으로 판단하세요. 비교 결과는 [gazebo/README.md](gazebo/README.md)에 있습니다.
 
 ## JSBSim만 쓰기
 
@@ -58,7 +58,8 @@ gazebo/run_mission.sh --auto-grip --box -26.0,-31.3,0
 | 임무 순서, 정밀 착륙 (**시뮬용**) | `gazebo/lander/vtol_fsm.cpp`, `precision_lander.cpp` | 바로 실행 (자동 빌드) |
 | 임무 순서, 정밀 착륙 (**실기체용 원본**) | `ros2_ws/src/krac_control/src/vtol_fsm.cpp`, `precision_lander.cpp` | `./setup_gazebo.sh` |
 | Gazebo 실행 순서와 옵션 | `gazebo/run_mission.sh`, `flight.py` | 바로 실행 |
-| Gazebo 기체 모델 | `px4/models/amsr_vtol/model.sdf` | 바로 실행 |
+| Gazebo 기체의 모양, 센서, 집게 | `px4/models/amsr_vtol/model.sdf` | 바로 실행 |
+| Gazebo 기체의 질량, 공력, 모터, PX4 파라미터 | `jsbsim/sim/` (`gen_model.py`, `plant.py`, `data/params.json`) | `jsbsim/venv/bin/python gazebo/from_jsbsim.py` |
 | 상자, 마커 모델 | `gazebo/models/box/`, `gazebo/fuel_models/`의 `model.sdf.in` | 바로 실행 |
 | JSBSim 기체, 모터, 파라미터 | `jsbsim/sim/` | 바로 실행 |
 | 천이 코드, 기체 설정 1984 | `~/PX4-1.17.0` (저장소 밖) | `make px4_sitl_default` 후 `px4/save.sh` |
