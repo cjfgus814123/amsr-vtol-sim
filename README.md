@@ -33,7 +33,7 @@ cd jsbsim
 ```bash
 sudo apt install ros-humble-mavros ros-humble-mavros-extras ros-humble-cv-bridge python3-colcon-common-extensions
 sudo /opt/ros/humble/lib/mavros/install_geographiclib_datasets.sh
-pip3 install --user "numpy<2" ultralytics opencv-contrib-python kconfiglib jsonschema jinja2 pyros-genmsg future "empy<4"
+pip3 install --user "numpy<2" ultralytics pyulog matplotlib opencv-contrib-python kconfiglib jsonschema jinja2 pyros-genmsg future "empy<4"
 ```
 
 개발한 PC에는 Gazebo Garden과 Harmonic이 함께 있고, ROS 연결은 `ros-humble-ros-gzgarden` 0.244.11, PX4는 Harmonic(`gz-sim8`)을 씁니다. ROS 연결 패키지(`ros_gz_bridge`, `ros_gz_image`)는 배포처마다 이름이 다르므로 본인 Gazebo에 맞는 것을 설치하세요. 그 밖의 버전: MAVROS 2.17.0, ultralytics 8.4.90, torch 2.9.1, numpy 1.26.4.
@@ -48,6 +48,19 @@ gazebo/run_mission.sh --auto-grip --box -26.0,-31.3,0
 `setup_gazebo.sh`는 PX4를 `~/PX4-1.17.0`에 받아 빌드하고, 미션 코드는 이 저장소의 `ros2_ws/`에서 빌드합니다. PX4 위치를 바꾸려면 `PX4_DIR`을 설치할 때와 실행할 때 모두 지정하세요.
 
 자세한 내용: [gazebo/README.md](gazebo/README.md)
+
+## 궤적 비교와 유도·제어 확인 (RViz)
+
+```bash
+cd jsbsim && ./run.py mod --mission krac24 --name krac24_mod --set VT_F_LIFT_BLND=4 && cd ..   # Gazebo와 같은 미션을 JSBSim으로
+analysis/trajectory.py                              # 가장 최근 Gazebo 비행과 JSBSim 비행 비교
+analysis/trajectory.py 1229_235052_0 krac24_mod     # 비행을 직접 고르기
+```
+
+- RViz에 목표 경로(흰 점선), 두 비행의 궤적과 기체 자세가 겹쳐 나오고 반복 재생됩니다. 기체는 8배로 크게 그립니다. `Error color`를 켜면 경로 오차가 색으로 보입니다.
+- 터미널에는 구간별 옆 오차와 고도 오차(유도), 목표 롤·피치와의 차이(제어), 두 궤적 사이의 거리가 나옵니다. 그래프는 `analysis/out/`에 저장됩니다. `--no-rviz`를 붙이면 RViz 없이 표와 그래프만 만듭니다.
+- JSBSim 기본 미션(`course`)은 `krac24.plan`과 다른 경로입니다. 비교할 때는 `--mission krac24`로 날린 비행을 쓰세요. 경로가 다르면 경고가 나옵니다.
+- JSBSim에는 비전 착륙과 미션 FSM이 없어, 구조 지점에서 15초 대기한 뒤 `krac24.plan`의 순서대로 다시 출발합니다.
 
 ## 무엇을 어디서 고치나
 
@@ -83,6 +96,7 @@ git push
 | 폴더 | 내용 |
 |---|---|
 | `jsbsim/` | JSBSim 기체 모델, 실행기, 3D 화면 |
+| `analysis/` | 두 시뮬의 3차원 궤적 비교(RViz), 유도·제어 오차 |
 | `gazebo/` | Gazebo 실행 스크립트, 시뮬용 착륙 노드와 FSM, 시뮬용 가중치, 상자와 마커 |
 | `ros2_ws/src/` | ROS 2 미션 코드 원본, `krac24.plan`, 가중치 `best.pt` |
 | `px4/` | PX4 v1.17.0 패치(천이 코드, 기체 설정 1984·4004, 월드)와 기체 모델 `amsr_vtol` |

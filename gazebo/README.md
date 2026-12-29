@@ -22,11 +22,12 @@ PX4 1.17.0(`~/PX4-1.17.0`) + Gazebo, MAVROS, 카메라, YOLO, 정밀 착륙, 미
 | `--lander-orig` | 착륙 노드와 미션 FSM을 원본으로 (비교용) |
 | `--no-start` | 업로드까지만. 이륙은 QGC에서 직접 |
 | `--no-lift` | 새 천이 코드 끄기 |
-| `--headless` | Gazebo 창 없이 |
+| `--headless` | Gazebo 창과 카메라 창 없이 |
+| `--no-camera` | 카메라 창만 없이 |
 | `--orig` | 아래 수정 없이 원본 그대로 (천이 안 됨) |
 | `--instance N` | 분리된 시험용 실행 (1~9) |
 
-카메라 화면: `source ~/amsr-vtol-sim/ros2_ws/install/setup.bash` 후 `ros2 run rqt_image_view rqt_image_view /vision/dbg_image`
+카메라 화면은 자동으로 뜹니다(십자선, 검출 상자, 고도, 속도 명령이 겹친 `/vision/dbg_image`). 창을 닫아도 비행은 계속됩니다. 겹친 그림이 없는 원본은 `source ~/amsr-vtol-sim/ros2_ws/install/setup.bash` 후 `ros2 run rqt_image_view rqt_image_view /camera/image_raw`로 봅니다
 
 기록은 `logs/날짜_인스턴스/`에 남습니다. `result.txt` 결과, `flight.csv` 비행, `vision_*.jpg` 비전 화면, `*.log` 노드별 출력.
 

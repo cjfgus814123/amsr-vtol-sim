@@ -177,7 +177,7 @@ cp sim/data/course.json my_course.json      # 복사해서 좌표 고치기
 
 `mission`의 `do`에는 `takeoff`(이륙), `goto`(이동), `hold`(대기, `sec`초), `to_fw`(고정익 천이), `to_mc`(역천이), `land`(착륙)를 씁니다. `alt`는 L지점 기준 고도(m)입니다. 비행이 600초를 넘으면 `--tmax 900`처럼 늘리세요.
 
-이전 경로는 `--mission route`, `--mission route2`로 돌릴 수 있습니다.
+이전 경로는 `--mission route`, `--mission route2`로 돌릴 수 있습니다. `--mission krac24`는 Gazebo와 같은 `krac24.plan`입니다(구조 지점에서는 15초 대기).
 
 ## 7. 제어 알고리즘(PX4 코드) 고치기
 

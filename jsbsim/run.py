@@ -19,6 +19,7 @@ import numpy as np  # noqa: E402
 import course  # noqa: E402
 
 DATA = os.path.join(ROOT, 'sim', 'data')
+KRAC24 = os.path.join(ROOT, '..', 'ros2_ws', 'src', 'krac_control', 'src', 'krac24.plan')  # Gazebo와 같은 미션
 CRAFT = {'current': 'old', 'big': 'new', 'big40': 'new40'}
 PRESET = {
     'now': dict(craft='current', tilt=0., params='now', mission='course'),
@@ -51,7 +52,7 @@ def main():
     a = argparse.ArgumentParser(description='A-tail VTOL PX4 + JSBSim 시뮬레이션', formatter_class=argparse.RawTextHelpFormatter)
     a.add_argument('preset', choices=PRESET, help='now: 지금 기체와 실기체 파라미터\nmod: 추천 수정안(조종면 확대, 모터 바깥 5도, 수정 파라미터)')
     a.add_argument('--name', help='결과 파일 이름 (기본: 묶음 이름과 시각)')
-    a.add_argument('--mission', help='course(기본), route, route2, hover 또는 미션 json 파일')
+    a.add_argument('--mission', help='course(기본), krac24(Gazebo와 같은 미션), route, route2, hover 또는 미션 .json, .plan 파일')
     a.add_argument('--params', help='파라미터 묶음 이름 또는 "param set" 형식 파일')
     a.add_argument('--set', action='append', default=[], metavar='이름=값', help='PX4 파라미터 하나를 바꿈 (여러 번 가능)')
     a.add_argument('--craft', choices=CRAFT, help='current: 기존 조종면, big: 확대 조종면, big40: 확대 + 꼬리 40도')
@@ -73,7 +74,7 @@ def main():
     if mission == 'hover':
         items, home, points = HOVER, course.ZURICH, {'L': (0, 0)}
     else:
-        path = mission if os.path.exists(mission) else f'{DATA}/{mission}.json'
+        path = mission if os.path.exists(mission) else KRAC24 if mission == 'krac24' else f'{DATA}/{mission}.json'
         if not os.path.exists(path):
             a.error(f'미션 파일이 없습니다: {mission}')
         try:

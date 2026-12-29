@@ -1,4 +1,4 @@
-"""미션 파일 읽기. 위경도 형식(course.json)과 버티포트 기준 미터 형식(route.json)을 모두 읽는다."""
+"""미션 파일 읽기. QGroundControl .plan, 위경도 형식(course.json)과 버티포트 기준 미터 형식(route.json)을 모두 읽는다."""
 import json
 import os
 
@@ -24,6 +24,8 @@ def load(path):
         d = json.load(open(path))
     except json.JSONDecodeError as e:
         raise MissionError(f'{path}: json 형식 오류, {e.lineno}번째 줄')
+    if isinstance(d.get('mission') if isinstance(d, dict) else None, dict):
+        return load_plan(d['mission'], path)
     if isinstance(d, list):
         # QGroundControl과 같은 번호: 항목 순서 + 1. 같은 자리의 뒤 항목은 뺀다
         pts, seen = {'L': (0, 0)}, {(0, 0)}
@@ -56,6 +58,28 @@ def load(path):
         items.append([CMD[do], *pts[at], s.get('alt', 0), [s.get('sec', 0)] if do == 'hold' else []])
     if items[0][0] != 22 or items[-1][0] != 21:
         raise MissionError(f'{path}: mission은 takeoff로 시작하고 land로 끝나야 합니다.')
+    return items, home, pts
+
+
+def load_plan(m, path):
+    """QGroundControl .plan (Gazebo와 같은 미션). 비전 착륙은 없으므로 역천이 다음 지점에서 15초 대기, 마지막 지점에 착륙한다."""
+    home, items, pts, mc = tuple(m['plannedHomePosition']), [], {'L': (0, 0)}, False
+    for i, x in enumerate(m['items']):
+        p = x['params']
+        if x['command'] == 3000:
+            items.append([3000, None, None, 0, [p[0]]])
+            mc = p[0] == 3
+            continue
+        if x['command'] not in (16, 84):
+            raise MissionError(f'{path}: {i + 1}번째 항목의 명령 {x["command"]}은 지원하지 않습니다 (16, 84, 3000만).')
+        n, e = to_ne(p[4], p[5], home)
+        items.append([x['command'], n, e, p[6]])
+        if mc and i < len(m['items']) - 1:
+            items.append([19, n, e, p[6], [15]])
+        mc = False
+        if min(np.hypot(n - a, e - b) for a, b in pts.values()) > 8:
+            pts[str(len(pts))] = (n, e)
+    items.append([21, n, e, 0])
     return items, home, pts
 
 
