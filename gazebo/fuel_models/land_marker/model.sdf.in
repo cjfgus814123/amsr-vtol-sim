@@ -24,7 +24,7 @@
 
           <pbr>
             <metal>
-              <albedo_map>file://@HOME@/.gz/fuel/models/land_marker/materials/textures/rescue_background.png</albedo_map>
+              <albedo_map>file://@FUEL@/land_marker/materials/textures/rescue_background.png</albedo_map>
             </metal>
           </pbr>
         </material>

@@ -45,20 +45,45 @@ pip3 install --user "numpy<2" ultralytics opencv-contrib-python kconfiglib jsons
 gazebo/run_mission.sh --auto-grip --box -26.0,-31.3,0
 ```
 
-`setup_gazebo.sh`는 `~/PX4-1.17.0`, `~/ros2_ws`, `~/.gz/fuel/models`에 설치합니다. 이미 있는 폴더는 덮어쓰지 않습니다. 위치를 바꾸려면 `PX4_DIR`과 `ROS2_WS`를 설치할 때와 실행할 때 모두 지정하세요.
+`setup_gazebo.sh`는 PX4를 `~/PX4-1.17.0`에 받아 빌드하고, 미션 코드는 이 저장소의 `ros2_ws/`에서 빌드합니다. PX4 위치를 바꾸려면 `PX4_DIR`을 설치할 때와 실행할 때 모두 지정하세요.
 
 자세한 내용: [gazebo/README.md](gazebo/README.md)
 
-## 코드가 있는 곳
+## 무엇을 어디서 고치나
 
-| 내용 | 위치 |
+| 고칠 것 | 파일 | 고친 뒤 할 일 |
+|---|---|---|
+| 비행 경로 | `ros2_ws/src/krac_control/src/krac24.plan` | 바로 실행 |
+| 카메라, YOLO, 마커 인식 | `ros2_ws/src/krac_vision/krac_vision/vision_tracker.py` | 바로 실행 |
+| 임무 순서, 정밀 착륙 (**시뮬용**) | `gazebo/lander/vtol_fsm.cpp`, `precision_lander.cpp` | 바로 실행 (자동 빌드) |
+| 임무 순서, 정밀 착륙 (**실기체용 원본**) | `ros2_ws/src/krac_control/src/vtol_fsm.cpp`, `precision_lander.cpp` | `./setup_gazebo.sh` |
+| Gazebo 실행 순서와 옵션 | `gazebo/run_mission.sh`, `flight.py` | 바로 실행 |
+| Gazebo 기체 모델 | `px4/models/amsr_vtol/model.sdf` | 바로 실행 |
+| 상자, 마커 모델 | `gazebo/models/box/`, `gazebo/fuel_models/`의 `model.sdf.in` | 바로 실행 |
+| JSBSim 기체, 모터, 파라미터 | `jsbsim/sim/` | 바로 실행 |
+| 천이 코드, 기체 설정 1984 | `~/PX4-1.17.0` (저장소 밖) | `make px4_sitl_default` 후 `px4/save.sh` |
+
+- **`vtol_fsm.cpp`와 `precision_lander.cpp`는 두 벌입니다.** `gazebo/lander/`는 시뮬 카메라에 맞춘 보정값과 회전 부호가 들어 있어 실기체에 쓰면 안 됩니다. `run_mission.sh`는 이 시뮬용을 실행하고, `--lander-orig`를 붙이면 원본을 실행합니다.
+- `run_mission.sh`는 `vision_tracker.py`와 기체 모델을 읽어 일부 값을 고친 사본으로 실행합니다. 고치는 목록은 [gazebo/README.md](gazebo/README.md)에 있습니다.
+- PX4는 전체 용량이 커서 고친 부분만 `px4/*.patch`로 관리합니다. `px4/save.sh`가 `~/PX4-1.17.0`의 변경을 패치로 저장하므로, 천이 코드를 고친 날에는 꼭 실행한 뒤 커밋하세요.
+- 기체 메시(`px4/models/amsr_vtol/meshes/`)를 바꾸면 `~/PX4-1.17.0/Tools/simulation/gz/models/amsr_vtol/meshes/`에도 복사해야 합니다.
+
+고친 내용을 깃허브에 올리기:
+
+```bash
+cd ~/amsr-vtol-sim
+git add -A
+git commit -m "무엇을 고쳤는지"
+git push
+```
+
+## 폴더
+
+| 폴더 | 내용 |
 |---|---|
-| JSBSim 기체 모델, 실행기, 3D 화면 | `jsbsim/` |
-| Gazebo 실행 스크립트, 착륙 노드와 미션 FSM 수정본, 시뮬용 가중치 | `gazebo/` |
-| 상자, 구조 지점 판, 홈 마커 | `gazebo/fuel_models/` |
-| 새 천이 코드, 기체 설정 1984·4004 | `px4/px4_v1.17.0.patch` (정식 v1.17.0 기준) |
-| Gazebo 월드, `standard_vtol` 수정 | `px4/gz_models.patch` |
-| 기체 모델 `amsr_vtol`(메시 포함) | [PX4-Autopilot](https://github.com/cjfgus814123/PX4-Autopilot) `be565234`. 설치할 때 자동으로 받음 |
-| ROS 2 미션 코드, `krac24.plan`, `best.pt` | [krac24](https://github.com/cjfgus814123/krac24) `e71e4c4b`. 설치할 때 자동으로 받음 |
+| `jsbsim/` | JSBSim 기체 모델, 실행기, 3D 화면 |
+| `gazebo/` | Gazebo 실행 스크립트, 시뮬용 착륙 노드와 FSM, 시뮬용 가중치, 상자와 마커 |
+| `ros2_ws/src/` | ROS 2 미션 코드 원본, `krac24.plan`, 가중치 `best.pt` |
+| `px4/` | PX4 v1.17.0 패치(천이 코드, 기체 설정 1984·4004, 월드)와 기체 모델 `amsr_vtol` |
 
-두 저장소의 버전은 `setup_gazebo.sh`에 고정돼 있습니다. 그쪽 코드를 고치면 `MODEL_REV`나 `KRAC_REV`도 바꾸세요.
+`ros2_ws/src/`는 [krac24](https://github.com/cjfgus814123/krac24) `e71e4c4b`에서 옮겨 왔고, 이전 기록은 그 저장소에 있습니다. 옮기면서 `/home/kch`로 적힌 파일 경로만 상대 경로로 바꿨습니다. `ros2_ws/src/krac_mission/launch/`의 launch 파일은 예전 PX4 폴더(`~/PX4-Autopilot`)를 쓰는 옛 실행 방법이며, 지금은 `gazebo/run_mission.sh`를 씁니다.

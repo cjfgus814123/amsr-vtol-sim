@@ -144,7 +144,7 @@ def main():
                     f.grip(0.5); f.until(lambda: False, 3); r = f.call(f.proceed, Trigger.Request()); check('재이륙 명령', bool(r and r.success))
                 else:
                     env = ''.join(f'export {k}={v}; ' for k, v in __import__('os').environ.items() if k == 'ROS_DOMAIN_ID' or k == 'ROS_LOCALHOST_ONLY')
-                    print(f'\n  새 터미널에서 집게를 닫고(2번) 재이륙시키세요:\n    {env}source ~/ros2_ws/install/setup.bash\n    ros2 run krac_control gripper_test\n    ros2 service call /cmd/mission_proceed std_srvs/srv/Trigger\n', flush=True)
+                    print(f'\n  새 터미널에서 집게를 닫고(2번) 재이륙시키세요:\n    {env}source ~/amsr-vtol-sim/ros2_ws/install/setup.bash\n    ros2 run krac_control gripper_test\n    ros2 service call /cmd/mission_proceed std_srvs/srv/Trigger\n', flush=True)
         elif step == 1:
             if f.z() > 10: step = 2; check('재이륙', True); f.until(lambda: False, 3); check('상자 파지', f.box_z() - box0 > 5, f'상자 높이 {f.box_z():.2f} m')
         if not f.state.armed: break

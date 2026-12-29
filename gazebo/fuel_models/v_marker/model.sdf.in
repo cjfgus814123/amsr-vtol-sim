@@ -24,7 +24,7 @@
           <specular>0 0 0 1</specular>
           <pbr>
             <metal>
-              <albedo_map>file://@HOME@/.gz/fuel/models/v_marker/materials/textures/Vertiport.png</albedo_map>
+              <albedo_map>file://@FUEL@/v_marker/materials/textures/Vertiport.png</albedo_map>
               </metal>
           </pbr>
         </material>

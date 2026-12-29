@@ -19,7 +19,8 @@ from course import M_PER_DEG, ZURICH, describe, magnetic_field
 from plant import FT, Plant, WORK
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PX4 = os.environ.get('AMSR_PX4', os.path.join(ROOT, 'PX4-Autopilot'))
+PX4 = os.environ.get('AMSR_PX4') or next((p for p in (os.path.join(ROOT, 'PX4-Autopilot'), os.path.expanduser('~/PX4-1.17.0'))
+                                          if os.path.isdir(p)), os.path.join(ROOT, 'PX4-Autopilot'))
 BUILD = os.path.join(PX4, 'build', 'px4_sitl_default')
 AIRFRAME = '1085_jsbsim_amsr_vtol'
 RESULTS = os.path.join(ROOT, 'results')

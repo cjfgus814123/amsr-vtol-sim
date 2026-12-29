@@ -25,13 +25,13 @@ PX4 1.17.0(`~/PX4-1.17.0`) + Gazebo, MAVROS, 카메라, YOLO, 정밀 착륙, 미
 | `--orig` | 아래 수정 없이 원본 그대로 (천이 안 됨) |
 | `--instance N` | 분리된 시험용 실행 (1~9) |
 
-카메라 화면: `source ~/ros2_ws/install/setup.bash` 후 `ros2 run rqt_image_view rqt_image_view /vision/dbg_image`
+카메라 화면: `source ~/amsr-vtol-sim/ros2_ws/install/setup.bash` 후 `ros2 run rqt_image_view rqt_image_view /vision/dbg_image`
 
 기록은 `logs/날짜_인스턴스/`에 남습니다. `result.txt` 결과, `flight.csv` 비행, `vision_*.jpg` 비전 화면, `*.log` 노드별 출력.
 
 ## 실행할 때 사본에서만 고치는 것
 
-원본은 바꾸지 않습니다. 확인한 뒤 원본에 옮길지 정하세요.
+원본(`../ros2_ws`, `../px4`)은 바꾸지 않습니다. 확인한 뒤 원본에 옮길지 정하세요.
 
 | 문제 | 증상 | 고친 값 | 원본 위치 |
 |---|---|---|---|
@@ -42,7 +42,7 @@ PX4 1.17.0(`~/PX4-1.17.0`) + Gazebo, MAVROS, 카메라, YOLO, 정밀 착륙, 미
 | `CA_ROTOR4_PZ 0.002` | 푸셔에 명령의 5배가 나감 | 0 | `1984_gz_amsr_vtol` |
 | 속도 명령 기준 | 마커 둘레를 빙빙 돎 | MAVROS `mav_frame` BODY_NED | MAVROS 설정 |
 | ArUco 규격 | 홈 마커(4x4, 23번)를 못 찾음 | DICT_4X4_50 | `vision_tracker.py` |
-| 홈 마커 높이 0.1 m | 판이 다리 위에 걸려 이륙 못 함 | 0 m | `auto_spawn2.sh` |
+| 홈 마커 높이 0.1 m | 판이 다리 위에 걸려 이륙 못 함 | 0 m | krac24 `auto_spawn2.sh` |
 | 상자 무게중심이 모서리, 0.1 m에서 떨어뜨림 | 상자가 가끔 옆으로 넘어짐 | 가운데로 옮겨 바닥에 놓음 | `box/model.sdf`, `auto_spawn2.sh` |
 | YOLO 상자 각도 | 가로·세로가 바뀌어 90도 틀어짐 | 긴 변으로 각도 계산 | `vision_tracker.py` |
 | 회전 보정 부호 | 맞는 방향에서 멀어짐 | 부호와 기준을 바꿈 | `precision_lander.cpp` |

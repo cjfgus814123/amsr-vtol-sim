@@ -2,7 +2,7 @@
 import re, sys
 s = open(sys.argv[1]).read()
 s = s.replace('DICT_5X5_250', 'DICT_4X4_50')    # 홈 마커는 4x4 규격(23번)
-s, n = re.subn(r"YOLO\('[^']*'\)", lambda m: f'YOLO({sys.argv[3]!r})', s)
+s, n = re.subn(r"(?<=self\.model = )YOLO\(.*\)", lambda m: f'YOLO({sys.argv[3]!r})', s)
 a = 'yolo_theta = float(best_obb.xywhr[0][4])'
 # xywhr의 각도는 가로·세로가 바뀌면 90도 틀어진다. 네 꼭짓점에서 긴 변을 골라 각도를 구한다.
 # 1280x960 영상을 1024x1024로 줄여 세로가 늘어났으므로 세로를 0.75배 해서 잰다

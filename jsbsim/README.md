@@ -46,10 +46,11 @@ export AMSR_PX4=~/PX4-Autopilot              # 터미널을 새로 열 때마다
 
 ### 새 천이 코드로 돌리기
 
-위의 `./setup.sh`는 고치지 않은 정식 PX4를 받으므로 새 천이 코드(`VT_F_LIFT_*`)가 없습니다. 저장소 맨 위의 `./setup_gazebo.sh`로 만든 PX4를 쓰면 됩니다.
+위의 `./setup.sh`는 고치지 않은 정식 PX4를 받으므로 새 천이 코드(`VT_F_LIFT_*`)가 없습니다. 저장소 맨 위의 `./setup_gazebo.sh`로 만든 `~/PX4-1.17.0`을 쓰면 됩니다. `./setup.sh` 대신 파이썬 환경만 만들면 이 PX4를 자동으로 씁니다. `./setup.sh`를 이미 실행했다면 `export AMSR_PX4=~/PX4-1.17.0`을 먼저 입력하세요.
 
 ```bash
-export AMSR_PX4=~/PX4-1.17.0
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
 ./run.py mod --name lift --set VT_F_LIFT_BLND=4
 ```
 

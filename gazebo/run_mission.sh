@@ -1,6 +1,6 @@
 #!/bin/bash
 # PX4 1.17.0 + Gazebo + MAVROS + 카메라 + YOLO + krac24 미션을 한 번에 실행한다.
-# 기존 폴더(~/ros2_ws, ~/PX4-Autopilot)는 읽기만 한다. 끝낼 때는 Ctrl+C.
+# 미션 코드는 이 저장소의 ros2_ws, PX4는 ~/PX4-1.17.0을 쓴다. 끝낼 때는 Ctrl+C.
 usage() { cat <<'U'
 사용법: ./run_mission.sh [옵션]
   --auto-grip    구조 지점 착지 뒤 파지와 재이륙까지 자동 (없으면 직접 명령)
@@ -16,7 +16,7 @@ usage() { cat <<'U'
 U
 }
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-PX4=${PX4_DIR:-$HOME/PX4-1.17.0}; WS=${ROS2_WS:-$HOME/ros2_ws}
+PX4=${PX4_DIR:-$HOME/PX4-1.17.0}; WS=${ROS2_WS:-$(cd "$HERE/.." && pwd)/ros2_ws}
 PLAN=${PLAN:-$WS/src/krac_control/src/krac24.plan}
 N=0; LIFT=4; HEAD=; ORIG=; BOXWP=; BOX=; LORIG=; W=$HERE/weights/box_sim.pt; ARGS=()
 [ -e "$W" ] || W=$WS/src/krac_vision/weights/best.pt
@@ -46,6 +46,7 @@ else
   export GZ_PARTITION=amsr$N ROS_DOMAIN_ID=$((80+N)) ROS_LOCALHOST_ONLY=1
 fi
 
+"$HERE/make_models.sh" || exit 1
 L=$HERE/logs/$(date +%m%d_%H%M%S)_$N; mkdir -p "$L/px4"; cd "$L/px4" || exit 1
 B=$PX4/build/px4_sitl_default; cp "$B/rootfs/gz_env.sh" .
 cp -r "$B/etc" etc_run; ETC=$PWD/etc_run; AF=etc_run/init.d-posix/airframes/1984_gz_amsr_vtol    # 설정 사본 (원본은 그대로)
@@ -59,7 +60,7 @@ if [ -z "$ORIG" ]; then
   sed -i 's/CA_ROTOR4_PZ 0.002/CA_ROTOR4_PZ 0.0/' $AF
   # 푸셔 방향·추력과 속도 센서를 고친 모델 사본
   mkdir -p "$L/models/amsr_vtol"
-  python3 "$HERE/fix_model.py" "$PX4/Tools/simulation/gz/models/amsr_vtol/model.sdf" "$L/models/amsr_vtol/model.sdf" || { echo "모델 사본 만들기 실패"; exit 1; }
+  python3 "$HERE/fix_model.py" "$HERE/../px4/models/amsr_vtol/model.sdf" "$L/models/amsr_vtol/model.sdf" || { echo "모델 사본 만들기 실패"; exit 1; }
   echo "export PX4_GZ_MODELS=$L/models" >> gz_env.sh
 fi
 
@@ -106,8 +107,8 @@ if [ -n "$LORIG" ]; then start fsm ros2 run krac_control vtol_fsm; else start fs
 
 echo "[3] 마커와 상자 놓기"
 spawn() { gz service -s /world/default/create --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean --timeout 5000 \
-  --req "sdf_filename: \"file://${MD:-$HOME/.gz/fuel/models}/$1/model.sdf\" name: \"$2\" pose: {position: {x: $3, y: $4, z: $5} orientation: {z: ${6:-0}, w: ${7:-1}}}" | grep -q true || die "$2 놓기"; }
-# ~/ros2_ws/auto_spawn2.sh와 같은 좌표. 단, 홈 마커 높이는 0.1이 아니라 0으로 둔다.
+  --req "sdf_filename: \"file://${MD:-$HERE/fuel_models}/$1/model.sdf\" name: \"$2\" pose: {position: {x: $3, y: $4, z: $5} orientation: {z: ${6:-0}, w: ${7:-1}}}" | grep -q true || die "$2 놓기"; }
+# krac24의 auto_spawn2.sh와 같은 좌표. 단, 홈 마커 높이는 0.1이 아니라 0으로 둔다.
 # 0.1이면 판이 서 있는 기체의 착륙 다리 위쪽을 가로질러 기체가 뜨지 못한다
 BX=-22.48; BY=-31.59
 [ -n "$BOXWP" ] && read -r BX BY < <(python3 - "$PLAN" <<'P'

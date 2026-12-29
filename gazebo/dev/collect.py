@@ -11,7 +11,7 @@ from gz.msgs10.world_control_pb2 import WorldControl
 
 out, split, scene, count = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 rng = np.random.default_rng(1000 * (split == 'val') + scene)
-H = os.path.expanduser('~'); PX4 = H + '/PX4-1.17.0'; FUEL = H + '/.gz/fuel/models'
+H = os.path.expanduser('~'); PX4 = H + '/PX4-1.17.0'; FUEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/fuel_models'
 plain = scene % 3 == 0    # 세 장면 중 하나는 비행 시뮬과 같은 기본 바닥·조명
 g = [.5] * 3 if plain else list(np.clip(rng.uniform(.2, .75) + rng.normal(0, .07, 3), .05, .95))
 amb = .4 if plain else rng.uniform(.25, .7); sun = .904 if plain else rng.uniform(.4, 1)
