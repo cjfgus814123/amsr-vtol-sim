@@ -1,0 +1,716 @@
+diff --git a/models/standard_vtol/meshes/Gripper_body.stl b/models/standard_vtol/meshes/Gripper_body.stl
+new file mode 100644
+index 0000000000000000000000000000000000000000..d3beaf551048cd42c59cf5811b9c71e04747ab3c
+GIT binary patch
+literal 19684
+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
+MDn|pi%PZXf0HJ%XH~;_u
+
+literal 0
+HcmV?d00001
+
+diff --git a/models/standard_vtol/meshes/gripper_hand1_v1.stl b/models/standard_vtol/meshes/gripper_hand1_v1.stl
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d705d4f18dd65f09cf2f66f35ae7423dd11a640
+GIT binary patch
+literal 10084
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/models/standard_vtol/meshes/gripper_hand2.stl b/models/standard_vtol/meshes/gripper_hand2.stl
+new file mode 100644
+index 0000000000000000000000000000000000000000..48df6b4b96ed94da17c7b0706d522fbc12e84bdd
+GIT binary patch
+literal 10084
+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
+E0rglU82|tP
+
+literal 0
+HcmV?d00001
+
+diff --git a/models/standard_vtol/meshes/gripper_hand3.stl b/models/standard_vtol/meshes/gripper_hand3.stl
+new file mode 100644
+index 0000000000000000000000000000000000000000..48df6b4b96ed94da17c7b0706d522fbc12e84bdd
+GIT binary patch
+literal 10084
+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
+E0rglU82|tP
+
+literal 0
+HcmV?d00001
+
+diff --git a/models/standard_vtol/meshes/gripper_hand4.stl b/models/standard_vtol/meshes/gripper_hand4.stl
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d3d3ebdcfcd9c05332e9fe108cb0080d5b599a6
+GIT binary patch
+literal 10084
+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
+Rj*J0*I3{?rr3s16e*sA2^1c87
+
+literal 0
+HcmV?d00001
+
+diff --git a/models/standard_vtol/model.sdf b/models/standard_vtol/model.sdf
+index c3b0bf8..a12f2fd 100644
+--- a/models/standard_vtol/model.sdf
++++ b/models/standard_vtol/model.sdf
+@@ -17,6 +17,7 @@
+           <izz>0.811041666667</izz>
+         </inertia>
+       </inertial>
++
+       <collision name='base_link_collision'>
+         <pose>0 0 -0.07 0 0 0</pose>
+         <geometry>
+@@ -234,6 +235,85 @@
+         <update_rate>30</update_rate>
+       </sensor>
+     </link>
++    
++    <link name="left_skid_link">
++      <pose>0.0 0.2 -0.2 0 0 0</pose> 
++      <inertial>
++        <mass>0.1</mass> <inertia>
++          <ixx>0.0001</ixx> <ixy>0</ixy> <ixz>0</ixz>
++          <iyy>0.0001</iyy> <iyz>0</iyz> <izz>0.0001</izz>
++        </inertia>
++      </inertial>
++      
++      <collision name="left_skid_collision">
++        <geometry>
++          <box><size>0.3 0.02 0.02</size></box>
++        </geometry>
++        <surface>
++          <contact>
++            <ode>
++              <kp>1e+6</kp> <kd>1e+2</kd> </ode>
++          </contact>
++          <friction>
++            <ode>
++              <mu>1.0</mu> <mu2>1.0</mu2>
++            </ode>
++          </friction>
++        </surface>
++      </collision>
++      
++      <visual name="left_skid_visual">
++        <geometry>
++          <box><size>0.3 0.02 0.02</size></box>
++        </geometry>
++        <material><ambient>0 0 0 1</ambient></material>
++      </visual>
++    </link>
++
++    <joint name="left_skid_joint" type="fixed">
++      <parent>base_link</parent>
++      <child>left_skid_link</child>
++    </joint>
++    
++    <link name="right_skid_link">
++      <pose>0.0 -0.2 -0.2 0 0 0</pose> 
++      <inertial>
++        <mass>0.1</mass> <inertia>
++          <ixx>0.0001</ixx> <ixy>0</ixy> <ixz>0</ixz>
++          <iyy>0.0001</iyy> <iyz>0</iyz> <izz>0.0001</izz>
++        </inertia>
++      </inertial>
++      
++      <collision name="right_skid_collision">
++        <geometry>
++          <box><size>0.3 0.02 0.02</size></box>
++        </geometry>
++        <surface>
++          <contact>
++            <ode>
++              <kp>1e+6</kp> <kd>1e+2</kd> </ode>
++          </contact>
++          <friction>
++            <ode>
++              <mu>1.0</mu> <mu2>1.0</mu2>
++            </ode>
++          </friction>
++        </surface>
++      </collision>
++      
++      <visual name="right_skid_visual">
++        <geometry>
++          <box><size>0.3 0.02 0.02</size></box>
++        </geometry>
++        <material><ambient>0 0 0 1</ambient></material>
++      </visual>
++    </link>
++
++    <joint name="right_skid_joint" type="fixed">
++      <parent>base_link</parent>
++      <child>right_skid_link</child>
++    </joint>
++    
+     <link name='rotor_0'>
+       <pose>0.35 -0.35 0.07 0 0 0</pose>
+       <inertial>
+@@ -841,6 +921,178 @@
+       <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+       <motorType>velocity</motorType>
+     </plugin>
++
++    <include merge='true'>
++      <uri>model://mono_cam</uri>
++      <pose>0.2 0 -0.07 0 1.5707 0</pose>
++      <name>mono_cam</name>
++    </include>
++    <joint name="camera_joint" type="fixed">
++      <parent>base_link</parent>
++      <child>camera_link</child>
++    </joint>
+     <static>0</static>
++    
++    <link name="gripper_body">
++      <pose>0.0 0 -0.08 0 0 0</pose>
++      <inertial>
++        <mass>0.6</mass>
++        <inertia><ixx>0.002</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.001</iyy><iyz>0</iyz><izz>0.001</izz></inertia>
++      </inertial>
++      
++      <visual name="gripper_body_visual">
++        <geometry>
++          <mesh>
++            <scale>0.001 0.001 0.001</scale>
++            <uri>model://amsr_vtol/meshes/Gripper_body.stl</uri>
++          </mesh>
++        </geometry>
++        <material><ambient>0.15 0.15 0.18 1</ambient><diffuse>0.2 0.2 0.24 1</diffuse></material>
++      </visual>
++
++      <collision name="gripper_body_collision">
++        <geometry><box><size>0.12 0.12 0.02</size></box></geometry>
++      </collision>
++    </link>
++
++    <joint name="gripper_z_rotation_joint" type="revolute">
++      <parent>base_link</parent>
++      <child>gripper_body</child>
++      <axis>
++        <xyz>0 0 1</xyz>
++        <limit><lower>-3.1415</lower><upper>3.1415</upper><effort>10.0</effort><velocity>2.0</velocity></limit>
++      </axis>
++    </joint>
++
++    <link name="left_hand_link">
++      <pose relative_to="gripper_body">0 0.06 -0.01 0 0 0</pose> <inertial>
++        <mass>0.1</mass>
++        <inertia><ixx>2e-4</ixx><ixy>0</ixy><ixz>0</ixz><iyy>2e-4</iyy><iyz>0</iyz><izz>2e-4</izz></inertia>
++      </inertial>
++      
++      <visual name="gripper_hand1_visual">
++        <pose>0.03 0 0 0 0 0</pose> 
++        <geometry><mesh><scale>0.001 0.001 0.001</scale><uri>model://amsr_vtol/meshes/gripper_hand2.stl</uri></mesh></geometry>
++        <material><ambient>0.6 0.6 0.62 1</ambient><diffuse>0.7 0.7 0.72 1</diffuse></material>
++      </visual>
++      
++      <visual name="gripper_hand2_visual">
++        <pose>-0.03 0 0 0 0 0</pose> 
++        <geometry><mesh><scale>0.001 0.001 0.001</scale><uri>model://amsr_vtol/meshes/gripper_hand3.stl</uri></mesh></geometry>
++        <material><ambient>0.6 0.6 0.62 1</ambient><diffuse>0.7 0.7 0.72 1</diffuse></material>
++      </visual>
++
++      <collision name="left_hand_collision_arm1">
++        <pose>0.03 0.02 -0.04 -0.4 0 0</pose> 
++        <geometry><box><size>0.02 0.01 0.06</size></box></geometry>
++        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
++      </collision>
++      <collision name="left_hand_collision_arm2">
++        <pose>-0.03 0.02 -0.04 -0.4 0 0</pose> 
++        <geometry><box><size>0.02 0.01 0.06</size></box></geometry>
++        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
++      </collision>
++      <collision name="left_hand_collision_leg1">
++        <pose>0.03 -0.01 -0.075 0 0 0</pose> 
++        <geometry><box><size>0.02 0.04 0.01</size></box></geometry>
++        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
++      </collision>
++      <collision name="left_hand_collision_leg2">
++        <pose>-0.03 -0.01 -0.075 0 0 0</pose> 
++        <geometry><box><size>0.02 0.04 0.01</size></box></geometry>
++        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
++      </collision>
++    </link>
++
++    <joint name="left_hand_joint" type="revolute">
++      <parent>gripper_body</parent>
++      <child>left_hand_link</child>
++      <axis>
++        <xyz>-1 0 0</xyz>
++        <limit><lower>-1.57</lower><upper>1.57</upper><effort>5.0</effort><velocity>1.5</velocity></limit>
++      </axis>
++    </joint>
++
++
++    <link name="right_hand_link">
++      <pose relative_to="gripper_body">0 -0.06 -0.01 0 0 0</pose> <inertial>
++        <mass>0.1</mass>
++        <inertia><ixx>2e-4</ixx><ixy>0</ixy><ixz>0</ixz><iyy>2e-4</iyy><iyz>0</iyz><izz>2e-4</izz></inertia>
++      </inertial>
++      
++      <visual name="gripper_hand3_visual">
++        <pose>0.03 0 0 0 0 0</pose> 
++        <geometry><mesh><scale>0.001 0.001 0.001</scale><uri>model://amsr_vtol/meshes/gripper_hand1_v1.stl</uri></mesh></geometry>
++        <material><ambient>0.6 0.6 0.62 1</ambient><diffuse>0.7 0.7 0.72 1</diffuse></material>
++      </visual>
++      
++      <visual name="gripper_hand4_visual">
++        <pose>-0.03 0 0 0 0 0</pose> 
++        <geometry><mesh><scale>0.001 0.001 0.001</scale><uri>model://amsr_vtol/meshes/gripper_hand4.stl</uri></mesh></geometry>
++        <material><ambient>0.6 0.6 0.62 1</ambient><diffuse>0.7 0.7 0.72 1</diffuse></material>
++      </visual>
++
++      <collision name="right_hand_collision_arm1">
++        <pose>0.03 -0.02 -0.04 0.4 0 0</pose> 
++        <geometry><box><size>0.02 0.01 0.06</size></box></geometry>
++        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
++      </collision>
++      <collision name="right_hand_collision_arm2">
++        <pose>-0.03 -0.02 -0.04 0.4 0 0</pose> 
++        <geometry><box><size>0.02 0.01 0.06</size></box></geometry>
++        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
++      </collision>
++      <collision name="right_hand_collision_leg1">
++        <pose>0.03 0.01 -0.075 0 0 0</pose> 
++        <geometry><box><size>0.02 0.04 0.01</size></box></geometry>
++        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
++      </collision>
++      <collision name="right_hand_collision_leg2">
++        <pose>-0.03 0.01 -0.075 0 0 0</pose> 
++        <geometry><box><size>0.02 0.04 0.01</size></box></geometry>
++        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
++      </collision>
++    </link>
++
++    <joint name="right_hand_joint" type="revolute">
++      <parent>gripper_body</parent>
++      <child>right_hand_link</child>
++      <axis>
++        <xyz>1 0 0</xyz>
++        <limit><lower>-1.57</lower><upper>1.57</upper><effort>5.0</effort><velocity>1.5</velocity></limit>
++      </axis>
++    </joint>
++
++
++    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
++      <joint_name>gripper_z_rotation_joint</joint_name>
++      <sub_topic>servo_4</sub_topic>
++      <p_gain>10.0</p_gain> <i_gain>0.0</i_gain> <d_gain>0.1</d_gain>
++      <i_max>1</i_max>
++      <i_min>-1</i_min>
++      <cmd_max>1000</cmd_max>
++      <cmd_min>-1000</cmd_min>
++    </plugin>
++
++    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
++      <joint_name>left_hand_joint</joint_name>
++      <sub_topic>servo_5</sub_topic>
++      <p_gain>10.0</p_gain> <i_gain>0.0</i_gain> <d_gain>0.1</d_gain>
++      <i_max>1</i_max>
++      <i_min>-1</i_min>
++      <cmd_max>1000</cmd_max>
++      <cmd_min>-1000</cmd_min>
++    </plugin>
++
++    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
++      <joint_name>right_hand_joint</joint_name>
++      <sub_topic>servo_6</sub_topic>
++      <p_gain>10.0</p_gain> <i_gain>0.0</i_gain> <d_gain>0.1</d_gain>
++      <i_max>1</i_max>
++      <i_min>-1</i_min>
++      <cmd_max>1000</cmd_max>
++      <cmd_min>-1000</cmd_min>
++    </plugin>
++      
+   </model>
+ </sdf>
+diff --git a/worlds/default.sdf b/worlds/default.sdf
+index 584b51f..2a211f8 100644
+--- a/worlds/default.sdf
++++ b/worlds/default.sdf
+@@ -1,4 +1,4 @@
+-﻿<?xml version="1.0" encoding="UTF-8"?>
++<?xml version="1.0" encoding="UTF-8"?>
+ <sdf version="1.9">
+   <world name="default">
+     <physics type="ode">
+@@ -13,7 +13,7 @@
+       <grid>false</grid>
+       <ambient>0.4 0.4 0.4 1</ambient>
+       <background>0.7 0.7 0.7 1</background>
+-      <shadows>true</shadows>
++      <shadows>false</shadows>
+     </scene>
+     <model name="ground_plane">
+       <static>true</static>
+@@ -41,9 +41,9 @@
+             </plane>
+           </geometry>
+           <material>
+-            <ambient>0.8 0.8 0.8 1</ambient>
+-            <diffuse>0.8 0.8 0.8 1</diffuse>
+-            <specular>0.8 0.8 0.8 1</specular>
++            <ambient>0.5 0.5 0.5 1</ambient>
++            <diffuse>0.5 0.5 0.5 1</diffuse>
++            <specular>0.1 0.1 0.1 1</specular>
+           </material>
+         </visual>
+         <pose>0 0 0 0 -0 0</pose>
+@@ -66,7 +66,7 @@
+     </model>
+     <light name="sunUTC" type="directional">
+       <pose>0 0 500 0 -0 0</pose>
+-      <cast_shadows>true</cast_shadows>
++      <cast_shadows>false</cast_shadows>
+       <intensity>1</intensity>
+       <direction>0.001 0.625 -0.78</direction>
+       <diffuse>0.904 0.904 0.904 1</diffuse>
+diff --git a/worlds/my_world.sdf b/worlds/my_world.sdf
+new file mode 100644
+index 0000000..106f307
+--- /dev/null
++++ b/worlds/my_world.sdf
+@@ -0,0 +1,25 @@
++<?xml version="1.0" ?>
++<sdf version="1.6">
++  <world name="default">
++    <physics name="1ms" type="ignored">
++      <max_step_size>0.001</max_step_size>
++      <real_time_factor>1.0</real_time_factor>
++    </physics>
++
++    <include>
++      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Sun</uri>
++    </include>
++
++    <include>
++      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ground Plane</uri>
++    </include>
++
++    <include>
++
++      
++      <uri>model://amsr_vtol</uri>
++      <pose>0 0 0.5 0 0 0</pose>  
++    </include>
++
++  </world>
++</sdf>
+diff --git a/worlds/my_world2.sdf b/worlds/my_world2.sdf
+new file mode 100644
+index 0000000..53b1dd8
+--- /dev/null
++++ b/worlds/my_world2.sdf
+@@ -0,0 +1,24 @@
++<?xml version="1.0" ?>
++<sdf version="1.6">
++  <world name="default">
++    <physics name="1ms" type="ignored">
++      <max_step_size>0.001</max_step_size>
++      <real_time_factor>1.0</real_time_factor>
++    </physics>
++
++    <include>
++      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Sun</uri>
++    </include>
++
++    <include>
++      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ground Plane</uri>
++    </include>
++
++    <include>
++      <uri>model://standard_vtol</uri>
++      <pose>0 0 0.5 0 0 0</pose>  
++    </include>
++    
++
++  </world>
++</sdf>

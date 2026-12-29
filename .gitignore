@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+/jsbsim/venv/
+/jsbsim/work/
+/jsbsim/results/
+/jsbsim/PX4-Autopilot/
+/gazebo/logs/
+/gazebo/dataset/
+/gazebo/train/
+/gazebo/.ultralytics/
+/gazebo/lander/build/
+/gazebo/models/box/model.sdf

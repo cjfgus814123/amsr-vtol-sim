@@ -1,0 +1,461 @@
+diff --git a/ROMFS/px4fmu_common/init.d-posix/airframes/1984_gz_amsr_vtol b/ROMFS/px4fmu_common/init.d-posix/airframes/1984_gz_amsr_vtol
+new file mode 100644
+index 0000000000..56cab5f4cc
+--- /dev/null
++++ b/ROMFS/px4fmu_common/init.d-posix/airframes/1984_gz_amsr_vtol
+@@ -0,0 +1,168 @@
++#!/bin/sh
++#
++# @name AMSR A-Tail VTOL ver2 (cjfgus814123 geometry)
++# @type Standard VTOL
++# @class VTOL
++#
++# @maintainer User
++#
++
++# 1. VTOL 기본 설정 로드
++. ${R}etc/init.d/rc.vtol_defaults
++
++# 2. 시뮬레이션 환경 설정
++PX4_SIMULATOR=${PX4_SIMULATOR:=gz}
++PX4_GZ_WORLD=${PX4_GZ_WORLD:=default}
++PX4_SIM_MODEL=${PX4_SIM_MODEL:=amsr_vtol}
++
++# 3. 기본 파라미터 설정
++param set-default SIM_GZ_EN 1
++# Simulated sensors (PX4 synthesizes GPS/mag from gz ground-truth; baro from gz air_pressure sensor)
++param set-default SENS_EN_GPSSIM 1
++param set-default SENS_EN_MAGSIM 1
++param set-default SENS_EN_BAROSIM 0
++param set-default SENS_EN_ARSPDSIM 1
++param set-default MIS_TKO_LAND_REQ 1
++
++# Failure Detector
++param set-default FD_ACT_EN 0
++param set-default FD_ACT_MOT_TOUT 500
++
++# 제어 할당 방식 (Control Allocation)
++param set-default CA_AIRFRAME 2  # Standard VTOL
++param set-default COM_PREARM_MODE 2
++
++# -------------------------------------------------------------------------
++# 4. 리프트 모터 & 푸셔 설정 (Control Allocation - Rotors)
++#    positions computed from ver2 geometry (frame-fixed), relative to base_link, FRD
++# -------------------------------------------------------------------------
++param set-default CA_ROTOR_COUNT 5
++
++# Rotor 0 (Motor 1): Front-Left - CCW
++param set-default CA_ROTOR0_PX 0.3356
++param set-default CA_ROTOR0_PY -0.502
++param set-default CA_ROTOR0_PZ -0.038
++param set-default CA_ROTOR0_KM 0.05
++
++# Rotor 1 (Motor 2): Back-Right - CCW
++param set-default CA_ROTOR1_PX -0.3356
++param set-default CA_ROTOR1_PY 0.502
++param set-default CA_ROTOR1_PZ 0.0353
++param set-default CA_ROTOR1_KM 0.05
++
++# Rotor 2 (Motor 3): Front-Right - CW
++param set-default CA_ROTOR2_PX 0.3356
++param set-default CA_ROTOR2_PY 0.502
++param set-default CA_ROTOR2_PZ -0.038
++param set-default CA_ROTOR2_KM -0.05
++
++# Rotor 3 (Motor 4): Back-Left - CW
++param set-default CA_ROTOR3_PX -0.3356
++param set-default CA_ROTOR3_PY -0.502
++param set-default CA_ROTOR3_PZ 0.0815
++param set-default CA_ROTOR3_KM -0.05
++
++# Rotor 4 (Motor 5): Pusher Prop - Forward Thrust
++param set-default CA_ROTOR4_PX -0.3777
++param set-default CA_ROTOR4_PY 0.0
++param set-default CA_ROTOR4_PZ 0.002
++param set-default CA_ROTOR4_AX 1.0
++param set-default CA_ROTOR4_AY 0.0
++param set-default CA_ROTOR4_AZ 0.0
++param set-default CA_ROTOR4_KM 0.0
++
++# -------------------------------------------------------------------------
++# 5. 서보 모터(조종면) 설정
++# -------------------------------------------------------------------------
++param set-default CA_SV_CS_COUNT 4
++
++# CS0, CS1: Ailerons (opposite roll torque for roll authority)
++param set-default CA_SV_CS0_TYPE 1       # Left aileron
++param set-default CA_SV_CS0_TRQ_R -0.5
++param set-default CA_SV_CS1_TYPE 2       # Right aileron
++param set-default CA_SV_CS1_TRQ_R 0.5
++
++# CS2, CS3: A-Tail ruddervators (collective pitch, differential yaw)
++param set-default CA_SV_CS2_TYPE 13      # Left A-Tail
++param set-default CA_SV_CS2_TRQ_P 0.5
++param set-default CA_SV_CS2_TRQ_Y 0.5
++param set-default CA_SV_CS3_TYPE 14      # Right A-Tail
++param set-default CA_SV_CS3_TRQ_P 0.5
++param set-default CA_SV_CS3_TRQ_Y -0.5
++
++# -------------------------------------------------------------------------
++# 6. Gazebo 통신 매핑
++# -------------------------------------------------------------------------
++# Motors
++param set-default SIM_GZ_EC_FUNC1 101
++param set-default SIM_GZ_EC_MIN1 10
++param set-default SIM_GZ_EC_MAX1 1500
++param set-default SIM_GZ_EC_FUNC2 102
++param set-default SIM_GZ_EC_MIN2 10
++param set-default SIM_GZ_EC_MAX2 1500
++param set-default SIM_GZ_EC_FUNC3 103
++param set-default SIM_GZ_EC_MIN3 10
++param set-default SIM_GZ_EC_MAX3 1500
++param set-default SIM_GZ_EC_FUNC4 104
++param set-default SIM_GZ_EC_MIN4 10
++param set-default SIM_GZ_EC_MAX4 1500
++
++param set-default SIM_GZ_EC_FUNC5 105
++param set-default SIM_GZ_EC_MIN5 0
++param set-default SIM_GZ_EC_MAX5 3500
++
++# Servos
++param set-default SIM_GZ_SV_FUNC1 201
++param set-default SIM_GZ_SV_FUNC2 202
++param set-default SIM_GZ_SV_FUNC3 203
++param set-default SIM_GZ_SV_FUNC4 204
++
++
++
++param set-default COM_RC_IN_MODE 1
++
++# -------------------------------------------------------------------------
++# 7. FW / MC / VTOL 제어 튜닝 (검증된 ver1 값)
++# -------------------------------------------------------------------------
++param set-default NPFG_PERIOD 12
++param set-default FW_PR_FF 0.4
++param set-default FW_PR_P 1.5
++param set-default FW_PSP_OFF 2
++param set-default FW_P_LIM_MIN -15
++param set-default FW_RR_FF 0.1
++param set-default FW_RR_P 0.3
++param set-default FW_THR_TRIM 0.35
++param set-default FW_THR_MAX 1.0
++param set-default FW_THR_MIN 0.1
++param set-default FW_AIRSPD_MIN 10
++param set-default FW_AIRSPD_TRIM 12
++param set-default FW_AIRSPD_MAX 26
++param set-default FW_T_SPDWEIGHT 0.5
++param set-default FW_T_CLMB_MAX 8
++param set-default FW_T_SINK_MAX 2.7
++param set-default FW_T_SINK_MIN 2.2
++
++param set-default MC_AIRMODE 1
++param set-default MC_ROLLRATE_P 0.3
++param set-default MC_PITCHRATE_P 0.3
++param set-default MC_YAW_P 1.6
++
++param set-default MIS_TAKEOFF_ALT 10
++
++param set-default MPC_XY_P 0.8
++param set-default MPC_XY_VEL_P_ACC 3
++param set-default MPC_XY_VEL_I_ACC 4
++param set-default MPC_XY_VEL_D_ACC 1
++
++param set-default NAV_ACC_RAD 5
++param set-default NAV_DLL_ACT 2
++
++param set-default VT_FWD_THRUST_EN 0
++param set-default VT_F_TRANS_THR 1.0
++param set-default VT_F_TRANS_DUR 18.0
++param set-default VT_TRANS_TIMEOUT 25
++param set-default VT_ARSP_BLEND 9
++param set-default VT_ARSP_TRANS 12
++param set-default VT_QC_T_ALT_LOSS 40
++param set-default VT_TYPE 2
++param set-default FD_ESCS_EN 0
+diff --git a/ROMFS/px4fmu_common/init.d-posix/airframes/4004_gz_standard_vtol b/ROMFS/px4fmu_common/init.d-posix/airframes/4004_gz_standard_vtol
+index 5bd432abde..8ec5bf6257 100644
+--- a/ROMFS/px4fmu_common/init.d-posix/airframes/4004_gz_standard_vtol
++++ b/ROMFS/px4fmu_common/init.d-posix/airframes/4004_gz_standard_vtol
+@@ -91,7 +91,7 @@ param set-default MC_ROLLRATE_P 0.3
+ param set-default MC_YAW_P 1.6
+ 
+ param set-default MIS_TAKEOFF_ALT 10
+-
++param set-default MIS_TKO_LAND_REQ 1
+ param set-default MPC_XY_P 0.8
+ param set-default MPC_XY_VEL_P_ACC 3
+ param set-default MPC_XY_VEL_I_ACC 4
+diff --git a/ROMFS/px4fmu_common/init.d-posix/airframes/CMakeLists.txt b/ROMFS/px4fmu_common/init.d-posix/airframes/CMakeLists.txt
+index 4cf43413f6..81db6ed8aa 100644
+--- a/ROMFS/px4fmu_common/init.d-posix/airframes/CMakeLists.txt
++++ b/ROMFS/px4fmu_common/init.d-posix/airframes/CMakeLists.txt
+@@ -64,6 +64,7 @@ px4_add_romfs_files(
+ 	1045_gazebo-classic_quadtailsitter
+ 	1062_flightgear_tf-r1
+ 	1070_gazebo-classic_boat
++	1984_gz_amsr_vtol
+ 
+ 	2507_gazebo-classic_cloudship
+ 
+diff --git a/src/modules/flight_mode_manager/tasks/Transition/FlightTaskTransition.cpp b/src/modules/flight_mode_manager/tasks/Transition/FlightTaskTransition.cpp
+index 727d7cd529..69f317843d 100644
+--- a/src/modules/flight_mode_manager/tasks/Transition/FlightTaskTransition.cpp
++++ b/src/modules/flight_mode_manager/tasks/Transition/FlightTaskTransition.cpp
+@@ -44,6 +44,7 @@ FlightTaskTransition::FlightTaskTransition()
+ 	param_get(param_find("FW_PSP_OFF"), &_param_fw_psp_off);
+ 	param_get(param_find("VT_B_DEC_I"), &_param_vt_b_dec_i);
+ 	param_get(param_find("VT_B_DEC_MSS"), &_param_vt_b_dec_mss);
++	param_get(param_find("VT_F_LIFT_BLND"), &_param_vt_f_lift_blnd);
+ }
+ 
+ bool FlightTaskTransition::activate(const trajectory_setpoint_s &last_setpoint)
+@@ -57,6 +58,8 @@ bool FlightTaskTransition::activate(const trajectory_setpoint_s &last_setpoint)
+ 		_vel_z_filter.reset(_velocity(2));
+ 	}
+ 
++	_transition_z = _position(2);
++
+ 	if (_sub_vehicle_status.get().in_transition_to_fw) {
+ 		_gear.landing_gear = landing_gear_s::GEAR_UP;
+ 
+@@ -84,6 +87,13 @@ bool FlightTaskTransition::update()
+ 	// slowly move vertical velocity setpoint to zero
+ 	_velocity_setpoint(2) = _vel_z_filter.update(0.0f, _deltatime);
+ 
++	if (_param_vt_f_lift_blnd > FLT_EPSILON && _sub_vehicle_status.get().in_transition_to_fw
++	    && PX4_ISFINITE(_transition_z) && PX4_ISFINITE(_position(2))) {
++		// lift hold: return to the altitude at which the transition started
++		_velocity_setpoint(2) += math::constrain(ALTITUDE_HOLD_GAIN * (_transition_z - _position(2)),
++					 -ALTITUDE_HOLD_VELOCITY_MAX, ALTITUDE_HOLD_VELOCITY_MAX);
++	}
++
+ 	// calculate a horizontal acceleration vector which corresponds to an attitude composed of pitch up by _param_fw_psp_off
+ 	// and zero roll angle
+ 	float pitch_setpoint = math::radians(_param_fw_psp_off);
+diff --git a/src/modules/flight_mode_manager/tasks/Transition/FlightTaskTransition.hpp b/src/modules/flight_mode_manager/tasks/Transition/FlightTaskTransition.hpp
+index 12687223b5..0158c7fe95 100644
+--- a/src/modules/flight_mode_manager/tasks/Transition/FlightTaskTransition.hpp
++++ b/src/modules/flight_mode_manager/tasks/Transition/FlightTaskTransition.hpp
+@@ -63,6 +63,8 @@ public:
+ private:
+ 	static constexpr float VERTICAL_VELOCITY_TIME_CONSTANT = 2.0f;
+ 	static constexpr float DECELERATION_INTEGRATOR_LIMIT = .3f;
++	static constexpr float ALTITUDE_HOLD_GAIN = .5f; ///< [1/s]
++	static constexpr float ALTITUDE_HOLD_VELOCITY_MAX = 1.f; ///< [m/s]
+ 
+ 	uORB::SubscriptionData<vehicle_status_s> _sub_vehicle_status{ORB_ID(vehicle_status)};
+ 	uORB::SubscriptionData<position_setpoint_triplet_s> _sub_position_sp_triplet{ORB_ID(position_setpoint_triplet)};
+@@ -70,9 +72,13 @@ private:
+ 	float _param_fw_psp_off{0.f};
+ 	float _param_vt_b_dec_i{0.f};
+ 	float _param_vt_b_dec_mss{0.f};
++	float _param_vt_f_lift_blnd{0.f};
+ 
+ 	AlphaFilter<float> _vel_z_filter{VERTICAL_VELOCITY_TIME_CONSTANT};
+ 	float _decel_error_bt_int{0.f}; ///< Backtransition deceleration error integrator value
+ 
++	float _transition_z{NAN}; ///< vertical position to hold during the front transition with lift hold
++
++	void _ekfResetHandlerPositionZ(float delta_z) override { _transition_z += delta_z; }
+ 	float computeBackTranstionPitchSetpoint();
+ };
+diff --git a/src/modules/vtol_att_control/standard.cpp b/src/modules/vtol_att_control/standard.cpp
+index 5ab114ba16..160a88f6c7 100644
+--- a/src/modules/vtol_att_control/standard.cpp
++++ b/src/modules/vtol_att_control/standard.cpp
+@@ -62,6 +62,23 @@ Standard::parameters_update()
+ 	_param_vt_b_trans_ramp.set(math::min(_param_vt_b_trans_ramp.get(), _param_vt_b_trans_dur.get()));
+ }
+ 
++bool Standard::isLiftHandoverCompleted()
++{
++	if (_param_vt_f_lift_blnd.get() <= FLT_EPSILON || !PX4_ISFINITE(_attc->get_calibrated_airspeed())
++	    || can_transition_on_ground()) {
++		return true;
++	}
++
++	const hrt_abstime now = hrt_absolute_time();
++
++	if (_airspeed_reached_ts == 0) {
++		_airspeed_reached_ts = now;
++	}
++
++	return _lift_thrust < _param_vt_f_lift_thr.get()
++	       || (now - _airspeed_reached_ts) * 1e-6f > _param_vt_f_lift_tmax.get();
++}
++
+ void Standard::update_vtol_state()
+ {
+ 	/* After flipping the switch the vehicle will start the pusher (or tractor) motor, picking up
+@@ -122,6 +139,9 @@ void Standard::update_vtol_state()
+ 			/* NOTE: The failsafe transition to fixed-wing was removed because it can result in an
+ 			 * unsafe flying state. */
+ 			resetTransitionStates();
++			_airspeed_reached_ts = 0;
++			_lift_thrust = 0.0f;
++			_lift_pitch = 0.0f;
+ 			_vtol_mode = vtol_mode::TRANSITION_TO_FW;
+ 
+ 		} else if (_vtol_mode == vtol_mode::FW_MODE) {
+@@ -131,7 +151,7 @@ void Standard::update_vtol_state()
+ 
+ 		} else if (_vtol_mode == vtol_mode::TRANSITION_TO_FW) {
+ 
+-			if (isFrontTransitionCompleted()) {
++			if (isFrontTransitionCompleted() && isLiftHandoverCompleted()) {
+ 				_vtol_mode = vtol_mode::FW_MODE;
+ 
+ 				// don't set pusher throttle here as it's being ramped up elsewhere
+@@ -236,6 +256,19 @@ void Standard::update_transition_state()
+ 
+ 		// ramp up FW_PSP_OFF
+ 		pitch_body = math::radians(_param_fw_psp_off.get()) * (1.0f - mc_weight);
++
++		if (_param_vt_f_lift_blnd.get() > FLT_EPSILON) {
++			// pitch up while the lift motors still carry weight, pitch down when the wing carries more than needed
++			if (_attc->get_calibrated_airspeed() >= getBlendAirspeed()
++			    && _time_since_trans_start > getMinimumFrontTransitionTime()) {
++				_lift_pitch += LIFT_PITCH_GAIN * (_lift_thrust - _param_vt_f_lift_thr.get()) * _transition_dt;
++				_lift_pitch = math::constrain(_lift_pitch, 0.0f, math::radians(_param_vt_f_lift_pitch.get()));
++			}
++
++			pitch_body += _lift_pitch;
++			_transition_pitch = pitch_body;
++		}
++
+ 		_v_att_sp->thrust_body[0] = _pusher_throttle;
+ 		const Quatf q_sp(Eulerf(roll_body, pitch_body, yaw_body));
+ 		q_sp.copyTo(_v_att_sp->q_d);
+@@ -277,6 +310,21 @@ void Standard::update_mc_state()
+ void Standard::update_fw_state()
+ {
+ 	VtolType::update_fw_state();
++
++	if (_param_vt_f_lift_blnd.get() > FLT_EPSILON) {
++		// blend from the transition pitch and throttle to TECS, otherwise it starts with a nose-down step
++		const float progress = (hrt_absolute_time() - _trans_finished_ts) * 1e-6f / _param_vt_f_lift_blnd.get();
++
++		if (progress < 1.0f) {
++			const Eulerf euler_sp(Quatf(_v_att_sp->q_d));
++			const float pitch = progress * euler_sp.theta() + (1.0f - progress) * _transition_pitch;
++			const Quatf q_sp(Eulerf(euler_sp.phi(), pitch, euler_sp.psi()));
++			q_sp.copyTo(_v_att_sp->q_d);
++
++			// keep pushing meanwhile: TECS would trade altitude for the missing airspeed
++			_v_att_sp->thrust_body[0] = progress * _v_att_sp->thrust_body[0] + (1.0f - progress) * _pusher_throttle;
++		}
++	}
+ }
+ 
+ /**
+@@ -328,6 +376,12 @@ void Standard::fill_actuator_outputs()
+ 		break;
+ 
+ 	case vtol_mode::TRANSITION_TO_FW:
++		if (_param_vt_f_lift_blnd.get() > FLT_EPSILON && PX4_ISFINITE(_attc->get_calibrated_airspeed())) {
++			// do not scale lift with airspeed: the altitude controller reduces it as the wing takes over
++			_mc_throttle_weight = 1.0f;
++		}
++
++		_lift_thrust = -_vehicle_thrust_setpoint_virtual_mc->xyz[2] * _mc_throttle_weight;
+ 
+ 	// FALLTHROUGH
+ 	case vtol_mode::TRANSITION_TO_MC:
+diff --git a/src/modules/vtol_att_control/standard.h b/src/modules/vtol_att_control/standard.h
+index 6136f87207..97d4aefab2 100644
+--- a/src/modules/vtol_att_control/standard.h
++++ b/src/modules/vtol_att_control/standard.h
+@@ -78,11 +78,25 @@ private:
+ 	float _airspeed_trans_blend_margin{0.0f};
+ 	hrt_abstime _last_time_pusher_transition_update{0};
+ 
++	// lift hold (VT_F_LIFT_BLND > 0): the altitude controller keeps the lift motors until the wing carries the weight
++	hrt_abstime _airspeed_reached_ts{0};	/**< first time the transition airspeed was reached, 0 if not yet */
++	float _transition_pitch{0.0f};		/**< last pitch setpoint of the front transition [rad] */
++	float _lift_thrust{0.0f};		/**< lift motor thrust demand during the front transition, positive up */
++
++	static constexpr float LIFT_PITCH_GAIN = 0.1f;	/**< pitch rate per unit of lift motor thrust [rad/s] */
++	float _lift_pitch{0.0f};		/**< pitch added to load the wing [rad] */
++
++	bool isLiftHandoverCompleted();
++
+ 	void parameters_update() override;
+ 
+ 	DEFINE_PARAMETERS_CUSTOM_PARENT(VtolType,
+ 					(ParamFloat<px4::params::VT_PSHER_SLEW>) _param_vt_psher_slew,
+ 					(ParamFloat<px4::params::VT_B_TRANS_RAMP>) _param_vt_b_trans_ramp,
++					(ParamFloat<px4::params::VT_F_LIFT_BLND>) _param_vt_f_lift_blnd,
++					(ParamFloat<px4::params::VT_F_LIFT_THR>) _param_vt_f_lift_thr,
++					(ParamFloat<px4::params::VT_F_LIFT_TMAX>) _param_vt_f_lift_tmax,
++					(ParamFloat<px4::params::VT_F_LIFT_PITCH>) _param_vt_f_lift_pitch,
+ 					(ParamFloat<px4::params::FW_PSP_OFF>) _param_fw_psp_off
+ 				       )
+ };
+diff --git a/src/modules/vtol_att_control/standard_params.c b/src/modules/vtol_att_control/standard_params.c
+index 99a3fdef09..9ea26bbbf1 100644
+--- a/src/modules/vtol_att_control/standard_params.c
++++ b/src/modules/vtol_att_control/standard_params.c
+@@ -105,3 +105,63 @@ PARAM_DEFINE_FLOAT(VT_B_TRANS_RAMP, 3.0f);
+  * @group VTOL Attitude Control
+  */
+ PARAM_DEFINE_FLOAT(VT_PSHER_SLEW, 0.33f);
++
++/**
++ * Lift hold blend time after the front transition
++ *
++ * If positive, the altitude controller keeps the lift motors running during the front transition
++ * until the wing carries the weight. After the transition the pitch and throttle setpoints are blended
++ * to fixed-wing control over this time. Set to 0 to disable lift hold.
++ *
++ * @unit s
++ * @min 0.0
++ * @max 10.0
++ * @increment 0.1
++ * @decimal 1
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_F_LIFT_BLND, 0.0f);
++
++/**
++ * Lift hold thrust threshold
++ *
++ * The front transition completes once the lift motor thrust demand falls below this value.
++ * Only used if VT_F_LIFT_BLND is positive.
++ *
++ * @min 0.0
++ * @max 1.0
++ * @increment 0.01
++ * @decimal 2
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_F_LIFT_THR, 0.25f);
++
++/**
++ * Lift hold maximum duration
++ *
++ * Maximum time to keep the lift motors running after the transition airspeed was reached.
++ * Only used if VT_F_LIFT_BLND is positive.
++ *
++ * @unit s
++ * @min 0.0
++ * @max 10.0
++ * @increment 0.1
++ * @decimal 1
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_F_LIFT_TMAX, 5.0f);
++
++/**
++ * Lift hold maximum additional pitch
++ *
++ * Maximum pitch angle added during the front transition to load the wing.
++ * Only used if VT_F_LIFT_BLND is positive.
++ *
++ * @unit deg
++ * @min 0.0
++ * @max 10.0
++ * @increment 0.5
++ * @decimal 1
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_F_LIFT_PITCH, 8.0f);

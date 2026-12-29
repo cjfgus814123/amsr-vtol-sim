@@ -1,0 +1,46 @@
+# 24회 VTOL PX4 v1.17 수정 파라미터 (2026-12-27 갱신)
+# 비교 기준: 7/25 실비행 로그 log_55의 실기체 값. 시뮬레이션 결과이며 수정값은 실비행으로 확인하지 않음.
+# 실비행 전에 할 일: 피토관 영점 재보정(SENS_DPRES_OFF 111.69, 실제 영점 약 94 Pa), 호버 모터 여유 확보.
+# MC_ROLLRATE, MC_PITCHRATE 게인은 실기체 값을 그대로 둘 것. 요 게인은 아래 값으로 바꿀 것.
+# 이전 파일(WV_EN 0, 요 게인 그대로)은 쓰지 말 것: 시뮬에서 호버 중 기수가 +-34도 흔들림.
+# FW_RR_FF, FW_RR_P는 나눠 올리고 안전 고도에서 로그를 보며 적용할 것.
+
+# 순항 롤이 흔들리는 문제 (가장 중요)
+param set FW_RR_FF 0.8            # 실기체 0.5
+param set FW_RR_P 0.6             # 실기체 0.05
+param set FW_RR_I 0.2             # 실기체 0.1
+param set FW_YR_P 0.3             # 실기체 0.05
+param set FW_YR_I 0               # 실기체 0.1
+param set FW_R_LIM 35             # 실기체 50
+
+# 실속 15.1 m/s에 맞춘 속도
+param set FW_AIRSPD_STALL 15.1    # 실기체 7
+param set FW_AIRSPD_MIN 17.5      # 실기체 10
+param set FW_AIRSPD_TRIM 20       # 실기체 15
+param set FW_AIRSPD_MAX 24        # 실기체 20
+
+# 푸셔 출력 (저장소의 시뮬레이션 값 PZ 0.0322, THR_MAX 0.45 등은 실기체에 넣지 말 것)
+param set CA_ROTOR4_PZ 0          # 실기체 0 (그대로)
+param set VT_F_TRANS_THR 1.0      # 실기체 1 (그대로)
+param set FW_THR_MAX 1.0          # 실기체 1 (그대로)
+param set FW_THR_TRIM 0.7         # 실기체 0.6
+param set VT_PSHER_SLEW 0.33      # 실기체 0.33 (그대로)
+
+# 천이
+param set VT_ARSP_TRANS 18        # 실기체 19. 10~12로 낮추면 계산 실속(15.1)보다 느려 위험
+param set VT_ARSP_BLEND 11        # 실기체 8
+param set VT_TRANS_MIN_TM 3       # 실기체 2
+param set VT_TRANS_TIMEOUT 30     # 실기체 30 (그대로)
+param set VT_F_TR_OL_TM 15        # 실기체 6. 7/25 천이는 이 시간 뒤 대기속도가 8 m/s보다 낮게 읽혀 중단됨
+
+# 그 밖
+param set FW_P_LIM_MIN -15        # 실기체 -30
+param set FW_P_LIM_MAX 20         # 실기체 30
+param set FW_T_CLMB_MAX 4         # 실기체 5
+param set MPC_THR_HOVER 0.74      # 실기체 0.5. 7/25 호버 실측 0.745
+param set WV_EN 0                 # 실기체 1. 1이면 시뮬에서 천이 전 기수 정렬에 실패해 미션이 중단됨
+
+# 호버 요 제어 (모터를 바깥으로 5도 기울였을 때)
+param set MC_YAWRATE_P 0.3        # 실기체 0.1. 모터를 기울이지 않으면 0.5
+param set MC_YAWRATE_I 0.1        # 실기체 0.19
+param set MC_YAW_P 1.0            # 실기체 6.5
