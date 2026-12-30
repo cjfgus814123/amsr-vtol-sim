@@ -14,6 +14,7 @@ find_package(krac_interfaces REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED) 
 
 # [팁] 공통 의존성 변수 정의
@@ -26,6 +27,7 @@ set(CONTROL_DEPENDENCIES
   tf2_geometry_msgs
   sensor_msgs
   std_srvs
+  std_msgs
 )
 
 include_directories(include)

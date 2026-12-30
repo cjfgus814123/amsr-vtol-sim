@@ -18,7 +18,7 @@ from gz.msgs10.pose_v_pb2 import Pose_V
 ap = argparse.ArgumentParser()
 ap.add_argument('--model', required=True); ap.add_argument('--plan', required=True); ap.add_argument('--log', required=True)
 ap.add_argument('--auto-grip', action='store_true'); ap.add_argument('--no-start', action='store_true')
-ap.add_argument('--timeout', type=float, default=480)
+ap.add_argument('--timeout', type=float, default=600)
 A = ap.parse_args()
 VT = {0: '-', 1: '전진천이', 2: '역천이', 3: '회전익', 4: '고정익'}
 

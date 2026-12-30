@@ -6,6 +6,6 @@ foreach(p ${D})
   find_package(${p} REQUIRED)
 endforeach()
 foreach(n precision_lander vtol_fsm)
-  add_executable(${n} ${n}.cpp)
+  add_executable(${n} ../../ros2_ws/src/krac_control/src/${n}.cpp)    # 미션 코드는 한 벌만 둔다
   ament_target_dependencies(${n} ${D})
 endforeach()

@@ -11,7 +11,6 @@ usage() { cat <<'U'
   --box-at-wp    상자를 구조 WP(6번) 바로 아래에 놓기 (없으면 auto_spawn2.sh 좌표)
   --weights 파일 YOLO 가중치 (기본값: weights/box_sim.pt가 있으면 그것, 없으면 기존 best.pt)
   --box 동,북,각도   상자 위치(m)와 방향(도)을 직접 지정
-  --lander-orig  착륙 노드와 미션 FSM을 고치지 않은 원본으로 (비교용)
   --orig         모델·설정·추적기를 고치지 않고 원본 그대로 사용 (비교용, 천이 안 됨)
   --headless     Gazebo 창과 카메라 창 없이 실행
   --no-camera    카메라 창만 띄우지 않기 (기본은 비전 인식 결과가 겹친 카메라 화면을 자동으로 띄움)
@@ -21,7 +20,7 @@ U
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PX4=${PX4_DIR:-$HOME/PX4-1.17.0}; WS=${ROS2_WS:-$(cd "$HERE/.." && pwd)/ros2_ws}
 PLAN=${PLAN:-$WS/src/krac_control/src/krac24.plan}
-N=0; VIEW=1; LIFT=; CRAFT=; HEAD=; ORIG=; BOXWP=; BOX=; LORIG=; W=$HERE/weights/box_sim.pt; ARGS=()
+N=0; VIEW=1; LIFT=; CRAFT=; HEAD=; ORIG=; BOXWP=; BOX=; W=$HERE/weights/box_sim.pt; ARGS=()
 [ -e "$W" ] || W=$WS/src/krac_vision/weights/best.pt
 while [ $# -gt 0 ]; do case $1 in
   --auto-grip|--no-start) ARGS+=("$1");;
@@ -30,8 +29,7 @@ while [ $# -gt 0 ]; do case $1 in
   --headless) HEAD=1; VIEW=;;
   --no-camera) VIEW=;;
   --box-at-wp) BOXWP=1;;
-  --orig) ORIG=1; LORIG=1;;
-  --lander-orig) LORIG=1;;
+  --orig) ORIG=1;;
   --weights) shift; W=$(realpath "$1");;
   --box) shift; BOX=$1; [[ $BOX =~ ^-?[0-9.]+,-?[0-9.]+(,-?[0-9.]+)?$ ]] || { echo "상자 위치는 동,북,각도로 적습니다."; exit 1; };;
   --instance) shift; N=$1; [[ $N =~ ^[0-9]$ ]] || { echo "인스턴스 번호는 0~9입니다."; exit 1; };;
@@ -110,12 +108,8 @@ if [ -z "$ORIG" ]; then    # 홈 마커는 4x4 규격(23번)인데 원본은 5x5
 fi
 start vision python3 "$TRACK"
 [ -z "$VIEW" ] || start camera_view python3 "$HERE/camera_view.py"    # 십자선, 검출 상자, 고도가 겹친 카메라 창
-if [ -n "$LORIG" ]; then start lander ros2 run krac_control precision_lander; else
-  # 카메라 상수와 집게 간격을 모델에 맞춘 수정본 (lander/precision_lander.cpp)
-  LB=$HERE/lander/build; cmake -S "$HERE/lander" -B "$LB" -DCMAKE_BUILD_TYPE=Release >"$L/lander_build.log" 2>&1 && make -C "$LB" >>"$L/lander_build.log" 2>&1 || die "착륙 노드 빌드. $L/lander_build.log"
-  start lander "$LB/precision_lander"
-fi
-if [ -n "$LORIG" ]; then start fsm ros2 run krac_control vtol_fsm; else start fsm "$LB/vtol_fsm"; fi    # 착지 감지를 고친 사본
+LB=$HERE/lander/build; cmake -S "$HERE/lander" -B "$LB" -DCMAKE_BUILD_TYPE=Release >"$L/lander_build.log" 2>&1 && make -C "$LB" >>"$L/lander_build.log" 2>&1 || die "미션 코드 빌드. $L/lander_build.log"
+start lander "$LB/precision_lander"; start fsm "$LB/vtol_fsm"    # ros2_ws/src/krac_control/src 를 바로 빌드해 쓴다
 
 echo "[3] 마커와 상자 놓기"
 spawn() { gz service -s /world/default/create --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean --timeout 5000 \

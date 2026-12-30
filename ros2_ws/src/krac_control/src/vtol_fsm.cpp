@@ -30,7 +30,8 @@ enum MissionPhase {
     PHASE_ASCEND_WITH_VICTIM = 3,    
     PHASE_ALIGN_HEADING = 4,         // 💡 자동 계산된 목적지를 향해 기수 정렬
     PHASE_VERTIPORT_DESCENT = 5,     
-    PHASE_FINAL_LANDING = 6          
+    PHASE_FINAL_LANDING = 6,
+    PHASE_RESUME_MISSION = 7         // 미션 모드로 바뀐 것을 확인한 뒤 천이
 };
 
 class RescueMissionNode : public rclcpp::Node {
@@ -88,6 +89,8 @@ private:
     
     int offboard_prep_counter_ = 0; 
     int align_counter_ = 0; 
+    int aligned_count_ = 0;     // 기수가 맞은 채 이어진 횟수
+    int resume_ticks_ = 0, mission_ticks_ = 0;     // 미션 모드 전환을 기다린 횟수, 미션 모드로 이어진 횟수
     bool offboard_enabled_ = false; 
     int last_processed_wp_ = -1; 
     double current_yaw_ = 0.0;   
@@ -96,6 +99,7 @@ private:
     int rescue_wp_seq_, resume_wp_seq_, landing_wp_seq_;
     double safe_ascend_alt_;
     bool manual_ok_ = false;
+    double td_z_ = 0.0, td_t_ = 0.0; bool touchdown_ = false;    // 착지 감지
     
     mavros_msgs::msg::State current_state_;
     geometry_msgs::msg::PoseStamped current_local_pose_;
@@ -200,7 +204,7 @@ private:
                 publish_vel = true;
                 vel_cmd.linear.x = 0.0; vel_cmd.linear.y = 0.0; vel_cmd.linear.z = 0.0; vel_cmd.angular.z = 0.0;
                 
-                offboard_prep_counter_++;
+                offboard_prep_counter_++; manual_ok_ = false;
                 if (offboard_prep_counter_ >= 20) {
                     set_precision_lander(true);
                     current_phase_ = next_phase_after_prep_;
@@ -216,11 +220,18 @@ private:
                     vel_cmd.linear.x = 0.0; vel_cmd.linear.y = 0.0; vel_cmd.linear.z = 0.0; vel_cmd.angular.z = 0.0;
                 }
                 
-                if (current_phase_ == PHASE_RESCUE_DESCENT && current_local_pose_.pose.position.z < 0.4) {
-                    set_precision_lander(false);
-                    manual_ok_ = false; 
+                // 원본은 추정 고도 0.4 m에서 비전 보정을 껐다. 추정이 0.8 m까지 틀려 공중에서 꺼지기도 했다.
+                // 내려가라고 명령했는데 1.5초 동안 3 cm도 안 내려가면 바닥에 닿은 것으로 본다
+                {
+                    double zc = current_local_pose_.pose.position.z, t = this->now().seconds();
+                    bool box = current_phase_ == PHASE_RESCUE_DESCENT;    // 홈은 일찍 넘어가도 AUTO.LAND가 내려 주므로 느슨하게
+                    if (vel_cmd.linear.z > (box ? -0.15 : -0.02) || zc > 1.5 || zc < td_z_ - 0.03) { td_z_ = zc; td_t_ = t; }
+                    touchdown_ = t - td_t_ > (box ? 1.5 : 3.0);
+                }
+                if (current_phase_ == PHASE_RESCUE_DESCENT && touchdown_) {
+                    set_precision_lander(false);    // manual_ok_는 하강 시작 때 지운다. 착지 판정보다 먼저 온 이륙 명령을 잃지 않게
                     current_phase_ = PHASE_LANDING_AND_GRAB;
-                } else if (current_phase_ == PHASE_VERTIPORT_DESCENT && current_local_pose_.pose.position.z < 0.25) {
+                } else if (current_phase_ == PHASE_VERTIPORT_DESCENT && (current_local_pose_.pose.position.z < 0.25 || touchdown_)) {
                     set_precision_lander(false);
                     current_phase_ = PHASE_FINAL_LANDING;
                 }
@@ -282,7 +293,7 @@ private:
                         }
                     }
 
-                    align_counter_ = 0;
+                    align_counter_ = 0; aligned_count_ = 0;
                     current_phase_ = PHASE_ALIGN_HEADING;
                 }
                 break;
@@ -305,25 +316,43 @@ private:
                         RCLCPP_INFO(this->get_logger(), "🔄 [자동 조준 중] 남은 오차: %.1f도", std::abs(yaw_err * 180.0 / M_PI));
                     }
                     
-                    // 정확히 4.0초 대기 (충분한 회전 시간 확보)
-                    if (align_counter_ >= 80) {
-                        RCLCPP_WARN(this->get_logger(), "✈️ 기수 정렬 완벽. 고정익(FW) 강제 천이 커맨드 발사!");
+                    // 기수 오차가 1초(20번) 동안 5도 안에 머문 뒤에만 천이한다 (4초 고정 대기로는 170도를 다 돌지 못했다)
+                    aligned_count_ = std::abs(yaw_err) < 5.0 * M_PI / 180.0 ? aligned_count_ + 1 : 0;
+                    if (aligned_count_ >= 20) {
+                        RCLCPP_WARN(this->get_logger(), "✈️ 기수 정렬 완료(남은 오차 %.1f도). 미션 모드로 바꿉니다.", std::abs(yaw_err * 180.0 / M_PI));
                         
                         auto wp_req = std::make_shared<mavros_msgs::srv::WaypointSetCurrent::Request>();
                         wp_req->wp_seq = resume_wp_seq_;
                         set_mission_current_client_->async_send_request(wp_req);
 
+                        auto mode_req = std::make_shared<mavros_msgs::srv::SetMode::Request>();
+                        mode_req->custom_mode = "AUTO.MISSION";
+                        set_mode_client_->async_send_request(mode_req);
+                        
+                        offboard_enabled_ = false; resume_ticks_ = mission_ticks_ = 0;
+                        current_phase_ = PHASE_RESUME_MISSION;
+                    }
+                }
+                break;
+
+            case PHASE_RESUME_MISSION:
+                {
+                    // 천이 명령을 모드 전환과 함께 보내면, PX4가 오프보드 때 비워 둔 목표점(방향 0 = 북쪽)으로 천이 방향을 잡는다.
+                    // 미션 모드로 바뀌어 새 목표점이 들어간 뒤(0.25초)에 천이한다
+                    if (current_state_.mode != "AUTO.MISSION") {
+                        publish_vel = true; mission_ticks_ = 0;     // 바뀔 때까지 제자리
+                        if (++resume_ticks_ % 40 == 0) {
+                            auto mode_req = std::make_shared<mavros_msgs::srv::SetMode::Request>();
+                            mode_req->custom_mode = "AUTO.MISSION";
+                            set_mode_client_->async_send_request(mode_req);
+                        }
+                    } else if (++mission_ticks_ >= 5) {
+                        RCLCPP_WARN(this->get_logger(), "✈️ 미션 모드 확인. 고정익(FW) 강제 천이 커맨드 발사!");
                         // 고정익 강제 천이 발동 (Command 3000, Param 4)
                         auto transition_req = std::make_shared<mavros_msgs::srv::CommandLong::Request>();
                         transition_req->command = 3000;  
                         transition_req->param1 = 4.0;    
                         command_client_->async_send_request(transition_req);
-                        
-                        auto mode_req = std::make_shared<mavros_msgs::srv::SetMode::Request>();
-                        mode_req->custom_mode = "AUTO.MISSION";
-                        set_mode_client_->async_send_request(mode_req);
-                        
-                        offboard_enabled_ = false; 
                         current_phase_ = PHASE_MISSION_FLYING;
                     }
                 }

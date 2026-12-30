@@ -68,8 +68,7 @@ analysis/trajectory.py 1229_235052_0 krac24_mod     # 비행을 직접 고르기
 |---|---|---|
 | 비행 경로 | `ros2_ws/src/krac_control/src/krac24.plan` | 바로 실행 |
 | 카메라, YOLO, 마커 인식 | `ros2_ws/src/krac_vision/krac_vision/vision_tracker.py` | 바로 실행 |
-| 임무 순서, 정밀 착륙 (**시뮬용**) | `gazebo/lander/vtol_fsm.cpp`, `precision_lander.cpp` | 바로 실행 (자동 빌드) |
-| 임무 순서, 정밀 착륙 (**실기체용 원본**) | `ros2_ws/src/krac_control/src/vtol_fsm.cpp`, `precision_lander.cpp` | `./setup_gazebo.sh` |
+| 임무 순서, 정밀 착륙 | `ros2_ws/src/krac_control/src/vtol_fsm.cpp`, `precision_lander.cpp` | 바로 실행 (자동 빌드) |
 | Gazebo 실행 순서와 옵션 | `gazebo/run_mission.sh`, `flight.py` | 바로 실행 |
 | Gazebo 기체의 모양, 센서, 집게 | `px4/models/amsr_vtol/model.sdf` | 바로 실행 |
 | Gazebo 기체의 질량, 공력, 모터, PX4 파라미터 | `jsbsim/sim/` (`gen_model.py`, `plant.py`, `data/params.json`) | `jsbsim/venv/bin/python gazebo/from_jsbsim.py` |
@@ -77,7 +76,7 @@ analysis/trajectory.py 1229_235052_0 krac24_mod     # 비행을 직접 고르기
 | JSBSim 기체, 모터, 파라미터 | `jsbsim/sim/` | 바로 실행 |
 | 천이 코드, 기체 설정 1984 | `~/PX4-1.17.0` (저장소 밖) | `make px4_sitl_default` 후 `px4/save.sh` |
 
-- **`vtol_fsm.cpp`와 `precision_lander.cpp`는 두 벌입니다.** `gazebo/lander/`는 시뮬 카메라에 맞춘 보정값과 회전 부호가 들어 있어 실기체에 쓰면 안 됩니다. `run_mission.sh`는 이 시뮬용을 실행하고, `--lander-orig`를 붙이면 원본을 실행합니다.
+- `vtol_fsm.cpp`와 `precision_lander.cpp`는 한 벌이고, 시뮬에서 확인한 코드를 실기체에도 그대로 씁니다. 단 `precision_lander.cpp`의 카메라 상수(`fx_`, `fy_`)와 집게 간격(`CAMERA_OFFSET_X`)은 Gazebo 모델 값이므로, 실기체에 올리기 전에 실제 카메라와 집게 값으로 바꾸고 회전 방향을 확인하세요. MAVROS `mav_frame`도 `BODY_NED`여야 합니다.
 - `run_mission.sh`는 `vision_tracker.py`와 기체 모델을 읽어 일부 값을 고친 사본으로 실행합니다. 고치는 목록은 [gazebo/README.md](gazebo/README.md)에 있습니다.
 - PX4는 전체 용량이 커서 고친 부분만 `px4/*.patch`로 관리합니다. `px4/save.sh`가 `~/PX4-1.17.0`의 변경을 패치로 저장하므로, 천이 코드를 고친 날에는 꼭 실행한 뒤 커밋하세요.
 - 기체 메시(`px4/models/amsr_vtol/meshes/`)를 바꾸면 `~/PX4-1.17.0/Tools/simulation/gz/models/amsr_vtol/meshes/`에도 복사해야 합니다.
@@ -97,8 +96,8 @@ git push
 |---|---|
 | `jsbsim/` | JSBSim 기체 모델, 실행기, 3D 화면 |
 | `analysis/` | 두 시뮬의 3차원 궤적 비교(RViz), 유도·제어 오차 |
-| `gazebo/` | Gazebo 실행 스크립트, 시뮬용 착륙 노드와 FSM, 시뮬용 가중치, 상자와 마커 |
-| `ros2_ws/src/` | ROS 2 미션 코드 원본, `krac24.plan`, 가중치 `best.pt` |
+| `gazebo/` | Gazebo 실행 스크립트, 시뮬용 가중치, 상자와 마커 |
+| `ros2_ws/src/` | ROS 2 미션 코드, `krac24.plan`, 가중치 `best.pt` |
 | `px4/` | PX4 v1.17.0 패치(천이 코드, 기체 설정 1984·4004, 월드)와 기체 모델 `amsr_vtol` |
 
 `ros2_ws/src/`는 [krac24](https://github.com/cjfgus814123/krac24) `e71e4c4b`에서 옮겨 왔고, 이전 기록은 그 저장소에 있습니다. 옮기면서 `/home/kch`로 적힌 파일 경로만 상대 경로로 바꿨습니다. `ros2_ws/src/krac_mission/launch/`의 launch 파일은 예전 PX4 폴더(`~/PX4-Autopilot`)를 쓰는 옛 실행 방법이며, 지금은 `gazebo/run_mission.sh`를 씁니다.

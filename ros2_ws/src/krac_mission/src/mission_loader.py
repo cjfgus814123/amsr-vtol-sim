@@ -67,7 +67,9 @@ class MissionLoader(Node):
                 wp.param1 = safe_float(params[0])
                 wp.param2 = safe_float(params[1])
                 wp.param3 = safe_float(params[2])
-                wp.param4 = safe_float(params[3])
+                # 4번은 기수 방향. 비어 있으면 0.0(북쪽)이 아니라 NaN(지정 없음)으로 보낸다.
+                # 0.0이면 재출발 천이 때 PX4가 목표점 대신 북쪽으로 날아간다
+                wp.param4 = float('nan') if params[3] is None else float(params[3])
             
             wp.x_lat = safe_float(params[4])
             wp.y_long = safe_float(params[5])

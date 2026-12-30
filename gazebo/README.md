@@ -1,6 +1,6 @@
 # Gazebo 전체 미션 실행
 
-> **시뮬에서만 확인한 값입니다.** 아래 위치 보정값, 회전 부호, 카메라 상수, `box_sim.pt`를 실기체에 옮기지 마세요.
+> **시뮬에서만 확인한 값입니다.** 착륙 코드(`precision_lander.cpp`)의 카메라 상수와 집게 간격은 Gazebo 모델 값이라, 실기체에서는 실측값으로 바꿔야 합니다. `box_sim.pt`는 실기체에 쓰지 마세요.
 
 먼저 저장소 맨 위의 `./setup_gazebo.sh`를 실행하고, 명령은 이 폴더(`gazebo/`)에서 실행합니다.
 
@@ -19,7 +19,6 @@ PX4 1.17.0(`~/PX4-1.17.0`) + Gazebo, MAVROS, 카메라, YOLO, 정밀 착륙, 미
 | `--box-at-wp` | 상자를 WP6 바로 아래에 놓음. 없으면 `auto_spawn2.sh` 좌표(WP6에서 약 3.5 m) |
 | `--weights 파일` | YOLO 가중치. 기본은 `weights/box_sim.pt`(Gazebo 영상으로 추가 학습). 실기체에는 쓰지 마세요 |
 | `--box 동,북,각도` | 상자 위치(m)와 방향(도) |
-| `--lander-orig` | 착륙 노드와 미션 FSM을 원본으로 (비교용) |
 | `--no-start` | 업로드까지만. 이륙은 QGC에서 직접 |
 | `--no-lift` | 새 천이 코드 끄기 |
 | `--headless` | Gazebo 창과 카메라 창 없이 |
@@ -31,9 +30,9 @@ PX4 1.17.0(`~/PX4-1.17.0`) + Gazebo, MAVROS, 카메라, YOLO, 정밀 착륙, 미
 
 기록은 `logs/날짜_인스턴스/`에 남습니다. `result.txt` 결과, `flight.csv` 비행, `vision_*.jpg` 비전 화면, `*.log` 노드별 출력.
 
-## 실행할 때 사본에서만 고치는 것
+## 원래 코드와 모델에서 고친 것
 
-원본(`../ros2_ws`, `../px4`)은 바꾸지 않습니다. 확인한 뒤 원본에 옮길지 정하세요.
+`precision_lander.cpp`와 `vtol_fsm.cpp` 항목은 원본 코드에 반영했고, 나머지는 실행할 때 만드는 사본에서만 고칩니다(`../ros2_ws`, `../px4`는 그대로).
 
 | 문제 | 증상 | 고친 값 | 원본 위치 |
 |---|---|---|---|
@@ -57,7 +56,7 @@ PX4 1.17.0(`~/PX4-1.17.0`) + Gazebo, MAVROS, 카메라, YOLO, 정밀 착륙, 미
 | 추정 고도 0.4 m에서 비전 끔 | 공중에서 꺼지고 집게도 일찍 닫힘 | 내려가라는데 안 내려가면 착지로 판정(홈도 같음) | `vtol_fsm.cpp` |
 | 착지 판정 때 이륙 명령을 지움 | 구조 지점에서 멈춤 | 하강 시작 때만 지움 | 같은 파일 |
 
-착륙 노드와 미션 FSM 수정본은 `lander/precision_lander.cpp`, `lander/vtol_fsm.cpp`, 추적기 수정은 `fix_tracker.py`에 있습니다. 보정값은 Gazebo에서만 시험했습니다.
+`precision_lander.cpp`와 `vtol_fsm.cpp`의 수정은 `ros2_ws/src/krac_control/src/`의 코드에 직접 들어 있고, 추적기 수정은 `fix_tracker.py`에 있습니다. 보정값은 Gazebo에서만 시험했습니다.
 
 ## JSBSim과 숫자 맞추기 (`--craft`)
 
